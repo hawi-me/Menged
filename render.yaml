@@ -29,3 +29,5 @@ services:
         sync: false
       - key: ORS_API_KEY
         sync: false
+      - key: ANTHROPIC_API_KEY   # optional: shortens/translates Wikipedia stories
+        sync: false

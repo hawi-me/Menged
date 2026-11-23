@@ -22,9 +22,9 @@ from app.demo.data import load_demo
 from app.engine import notifications as notif
 from app.engine.notifications import Ctx, make
 from app.engine.templates import fmt_km, fmt_minutes, render
-from app.geo import Route, encode, haversine, kalman_step
+from app.geo import Route, angle_diff, bearing, encode, haversine, kalman_step
 from app.models import LocationPoint, Priority, Status, Trip, TripPlace, User, utcnow
-from app.services import gazetteer, nominatim, overpass, photon, routing
+from app.services import gazetteer, nominatim, overpass, photon, routing, storyteller
 from app.services.http import PlaceCandidate, ServiceError
 
 log = logging.getLogger(__name__)
@@ -110,6 +110,8 @@ async def create_trip(
     start: tuple[float, float] | None = None,
     now: datetime | None = None,
     simulated: bool = False,
+    mode: str | None = None,
+    tour_id: str | None = None,
 ) -> Trip:
     """Create a trip. If the start is known (app, or a location the bot already
     has) the trip is routed right away; otherwise the first live point routes it."""
@@ -125,12 +127,49 @@ async def create_trip(
         dest_lon=dest.lon,
         simulated=simulated,
         created_at=now,
+        mode="tour" if tour_id else (mode or user.default_mode or "commute"),
+        tour_id=tour_id,
     )
     session.add(trip)
     await session.flush()
     if start is not None:
         await route_trip(session, trip, user, start[0], start[1], now)
     return trip
+
+
+def tour_destination(tour_id: str) -> PlaceCandidate | None:
+    """The last stop of a ready-made tour, as a trip destination."""
+    tour = storyteller.tour_by_id(tour_id)
+    if tour is None:
+        return None
+    last = storyteller.demo_by_id(tour["stops"][-1])
+    return PlaceCandidate(last["name"], last["lat"], last["lon"], source="tour")
+
+
+def _tour_route(start: tuple[float, float], stops: list[dict]) -> routing.RouteResult:
+    """Walking line through the tour stops (no routing service needed)."""
+    s = get_settings()
+    pts = [start] + [(p["lat"], p["lon"]) for p in stops]
+    d = sum(haversine(*a, *b) for a, b in zip(pts, pts[1:])) * 1.2
+    return routing.RouteResult(encode(pts), d, d / s.tour_walk_mps, "tour")
+
+
+async def _prefetch_stories(trip: Trip, user: User, places: list[TripPlace]) -> None:
+    """Tour mode: look up stories for the landmarks along the route up front, so the
+    rule that tells them never waits on the network. Bounded in time and count."""
+    todo = [p for p in places if not p.is_food and not p.story_short][:20]
+    if not todo:
+        return
+
+    async def one(p: TripPlace) -> None:
+        story = await storyteller.story_for(p.name, p.lat, p.lon, user.language, p.wikipedia, p.wikidata)
+        if story:
+            p.story_short, p.story_long, p.story_source, p.story_url = story.short, story.long, story.source, story.url
+
+    try:
+        await asyncio.wait_for(asyncio.gather(*(one(p) for p in todo), return_exceptions=True), timeout=15)
+    except TimeoutError:
+        log.warning("story prefetch for trip %s timed out", trip.id)
 
 
 def _straight_line(start: tuple[float, float], dest: tuple[float, float]) -> routing.RouteResult:
@@ -147,7 +186,12 @@ async def route_trip(session: AsyncSession, trip: Trip, user: User, lat: float, 
     use_demo = demo is not None and (trip.simulated or False) and demo.matches(None, dest)
 
     route: routing.RouteResult | None = None
-    if use_demo:
+    tour = storyteller.tour_by_id(trip.tour_id) if trip.tour_id else None
+    tour_stops = [storyteller.demo_by_id(i) for i in tour["stops"]] if tour else []
+    if tour:
+        route = _tour_route(start, tour_stops)
+        trip.start_name = await nominatim.reverse(lat, lon, user.language) or None
+    elif use_demo:
         route = routing.RouteResult(demo.route["line"], demo.route["distance_m"], demo.route["duration_s"], "demo")
         trip.start_name = demo.start["name"]
     else:
@@ -172,7 +216,12 @@ async def route_trip(session: AsyncSession, trip: Trip, user: User, lat: float, 
     # Places along the corridor: one Overpass query per trip, cached in trip_places.
     line = route_of(trip)
     places: list[overpass.OsmPlace] = []
-    if route.provider == "demo" and demo is not None:
+    if tour:
+        places = [
+            overpass.OsmPlace(f"tour:{p['id']}", p["name"], p.get("name_am"), p["name"], "landmark", p["lat"], p["lon"])
+            for p in tour_stops
+        ]
+    elif route.provider == "demo" and demo is not None:
         places = [overpass.OsmPlace(**p) for p in demo.places]
     elif line is not None and route.provider != "straight":
         try:
@@ -181,9 +230,10 @@ async def route_trip(session: AsyncSession, trip: Trip, user: User, lat: float, 
             log.warning("%s", e)
             if demo is not None and demo.matches(start, dest):
                 places = [overpass.OsmPlace(**p) for p in demo.places]
+    rows: list[TripPlace] = []
     for p in places:
         proj = line.project(p.lat, p.lon) if line else None
-        session.add(
+        rows.append(
             TripPlace(
                 trip_id=trip.id,
                 osm_id=p.osm_id,
@@ -195,11 +245,33 @@ async def route_trip(session: AsyncSession, trip: Trip, user: User, lat: float, 
                 lon=p.lon,
                 distance_from_route_m=proj.offset_m if proj else None,
                 along_route_m=proj.along_m if proj else None,
+                wikipedia=p.wikipedia,
+                wikidata=p.wikidata,
             )
         )
+    session.add_all(rows)
+    if trip.mode == "tour":
+        await _prefetch_stories(trip, user, rows)
     await session.flush()
 
-    if route_failed:
+    if tour:
+        await notif.deliver(
+            session,
+            user,
+            trip,
+            make(
+                "tour_started",
+                user,
+                Priority.HIGH,
+                key="routed",
+                title=tour["title"].get(user.language) or tour["title"]["en"],
+                stops=len(tour_stops),
+                km=fmt_km(route.distance_m),
+                first=storyteller.demo_story(tour_stops[0], user.language).place,
+            ),
+            now,
+        )
+    elif route_failed:
         await notif.deliver(session, user, trip, make("route_failed", user, Priority.HIGH, key="routed"), now)
     else:
         await notif.deliver(
@@ -374,15 +446,20 @@ async def add_location(
                 street_changed = True
                 trip.current_street = street
 
+    prev_pos = (trip.last_lat, trip.last_lon) if trip.last_lat is not None else None
     trip.last_lat, trip.last_lon, trip.smooth_var = slat, slon, var
     trip.last_seen_at = recorded_at
     trip.distance_left_m = progress.distance_left
     trip.time_left_s = progress.time_left_s
 
+    heading = None
+    if prev_pos is not None and haversine(*prev_pos, slat, slon) >= 5:
+        heading = bearing(*prev_pos, slat, slon)
     ctx = Ctx(
         now=now,
         lat=slat,
         lon=slon,
+        heading=heading,
         along_m=progress.along_m,
         distance_left=progress.distance_left,
         time_left_s=progress.time_left_s,
@@ -580,3 +657,93 @@ def food_list_text(user: User, places: list[NearbyPlace]) -> str:
     for i, p in enumerate(places, 1):
         lines.append(render("food_item", lang, n=i, name=p.name, kind=labels.get(p.kind, p.kind), meters=p.meters))
     return "\n".join(lines)
+
+
+# --- Tour mode ------------------------------------------------------------------------
+async def tour_place(session: AsyncSession, trip_id: int, place_id: int, user: User) -> TripPlace | None:
+    place = await session.get(TripPlace, place_id)
+    if place is None or place.trip_id != trip_id:
+        return None
+    trip = await session.get(Trip, trip_id)
+    if trip is None or trip.user_id != user.id:
+        return None
+    return place
+
+
+def tour_more_text(user: User, place: TripPlace) -> str:
+    text = render("tour_more", user.language, place=place.display_name(user.language), story=place.story_long or place.story_short or "")
+    if place.story_source == "wikipedia":
+        text += "\n— " + render("tour_credit", user.language)
+    return text
+
+
+@dataclass
+class WhatResult:
+    text: str
+    name: str | None = None
+    source: str | None = None
+    url: str = ""
+    lat: float | None = None
+    lon: float | None = None
+    distance_m: float | None = None
+
+
+async def what_is_this(
+    session: AsyncSession, user: User, lat: float, lon: float, heading: float | None = None, trip: Trip | None = None
+) -> WhatResult:
+    """The named place the user points at (compass heading) or, without one, the nearest."""
+    s = get_settings()
+    lang = user.language
+    # Candidates: hand-written story places, this trip's places, the offline gazetteer.
+    cands: list[dict] = []
+    for p in storyteller.demo_places():
+        d = haversine(lat, lon, p["lat"], p["lon"])
+        if d <= s.what_radius_m * 1.5:
+            cands.append({"name": p["name"], "lat": p["lat"], "lon": p["lon"], "d": d, "demo": p, "prio": 0})
+    if trip is not None:
+        for p in await _places(session, trip):
+            d = haversine(lat, lon, p.lat, p.lon)
+            if not p.is_food and d <= s.what_radius_m:
+                cands.append({"name": p.display_name(lang), "lat": p.lat, "lon": p.lon, "d": d, "place": p, "prio": 1})
+    for p, d in gazetteer.within(lat, lon, s.what_radius_m, exclude_kinds=("fuel", "bank", "police")):
+        if p.get("kind") in gazetteer.LANDMARK_KINDS or p.get("kind") in ("restaurant", "cafe"):
+            cands.append({"name": gazetteer.display_name(p, lang), "lat": p["lat"], "lon": p["lon"], "d": d, "gaz": p, "prio": 2})
+    if not cands:
+        return WhatResult(render("what_is_this_none", lang))
+
+    # Prefer places with a checked story (prio 0) over trip places (1) and plain map
+    # entries (2): a story-less shop must be ~40 m closer to win.
+    def score(c: dict) -> float | None:
+        if heading is None or c["d"] < 15:  # standing right at it: direction doesn't matter
+            return c["d"] + c["prio"] * 40
+        diff = abs(angle_diff(heading, bearing(lat, lon, c["lat"], c["lon"])))
+        if diff > s.what_cone_deg:
+            return None
+        return c["d"] * (1 + diff / s.what_cone_deg) + c["prio"] * 40
+
+    scored = [(sc, c) for c in cands if (sc := score(c)) is not None]
+    if not scored:
+        return WhatResult(render("what_is_this_none", lang))
+    best = min(scored, key=lambda x: x[0])[1]
+
+    story = None
+    if "demo" in best:
+        story = storyteller.demo_story(best["demo"], lang)
+    elif "place" in best and best["place"].story_short:
+        p = best["place"]
+        story = storyteller.Story(best["name"], p.story_short, p.story_long or p.story_short, p.story_source or "", p.story_url or "")
+    else:
+        story = await storyteller.story_for(best["name"], best["lat"], best["lon"], lang,
+                                            getattr(best.get("place"), "wikipedia", None),
+                                            getattr(best.get("place"), "wikidata", None))
+    common = dict(name=best["name"], lat=best["lat"], lon=best["lon"], distance_m=round(best["d"]))
+    if story:
+        text = render("what_is_this", lang, place=story.place, story=story.short)
+        if story.source == "wikipedia":
+            text += "\n— " + render("tour_credit", lang)
+        return WhatResult(text, source=story.source, url=story.url, **common)
+    kind = (best.get("gaz") or {}).get("kind", "")
+    label = gazetteer.KIND_LABELS.get(lang, gazetteer.KIND_LABELS["en"]).get(kind) or kind.replace("_", " ")
+    if label:
+        return WhatResult(render("what_is_this_kind", lang, place=best["name"], kind=label), **common)
+    return WhatResult(f"👉 {best['name']}.", **common)

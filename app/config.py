@@ -72,6 +72,16 @@ class Settings(BaseSettings):
     trip_card_every_s: int = 15
     tick_seconds: int = 30
 
+    # --- Tour mode -------------------------------------------------------------
+    tour_radius_m: float = 120.0  # announce a story when this close
+    what_radius_m: float = 150.0  # "What is this?" search radius
+    what_cone_deg: float = 35.0  # half-angle of the cone in front of the phone
+    tour_walk_mps: float = 1.3  # ready-made tours are walks
+    # Claude only shortens/translates Wikipedia text. Without a key we fall back
+    # to the first sentences of the English summary.
+    anthropic_api_key: str = ""
+    story_model: str = "claude-haiku-5-5"
+
     # --- Derived helpers ----------------------------------------------------
     @property
     def time_left_marks(self) -> list[int]:

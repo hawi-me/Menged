@@ -1,0 +1,32 @@
+{
+  "_note": "Ready-made walking tours. Stops refer to ids in stories.json, in walking order.",
+  "tours": [
+    {
+      "id": "piazza_heritage",
+      "title": {"en": "Piazza heritage walk", "am": "የፒያሳ ቅርስ ጉብኝት"},
+      "summary": {
+        "en": "Emperors, the first hotel and the old town around Piazza.",
+        "am": "ነገሥታት፣ የመጀመሪያው ሆቴልና የፒያሳ አሮጌ ከተማ።"
+      },
+      "stops": ["city_hall", "menelik_statue", "st_george", "piazza", "taitu_hotel", "arat_kilo"]
+    },
+    {
+      "id": "arat_to_sidist_kilo",
+      "title": {"en": "Arat Kilo to Sidist Kilo", "am": "ከአራት ኪሎ እስከ ስድስት ኪሎ"},
+      "summary": {
+        "en": "Liberation, Lucy and the university quarter.",
+        "am": "ነፃነት፣ ድንቅነሽና የዩኒቨርሲቲው ሰፈር።"
+      },
+      "stops": ["arat_kilo", "holy_trinity", "national_museum", "yekatit_12", "aau_sidist_kilo"]
+    },
+    {
+      "id": "meskel_square_loop",
+      "title": {"en": "Around Meskel Square", "am": "በመስቀል አደባባይ ዙሪያ"},
+      "summary": {
+        "en": "The palace park, the great square and the stories around it.",
+        "am": "የቤተ መንግሥቱ ፓርክ፣ ታላቁ አደባባይና በዙሪያው ያሉ ታሪኮች።"
+      },
+      "stops": ["unity_park", "meskel_square", "red_terror_museum", "addis_stadium", "lion_of_judah"]
+    }
+  ]
+}

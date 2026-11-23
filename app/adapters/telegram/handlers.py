@@ -20,9 +20,12 @@ from app.adapters.telegram.keyboards import (
     destination_keyboard,
     language_keyboard,
     main_keyboard,
+    mode_keyboard,
     pins_keyboard,
     settings_keyboard,
+    tours_keyboard,
 )
+from app.services import storyteller
 from app.config import get_settings
 from app.db import session_scope
 from app.demo import simulate
@@ -180,21 +183,42 @@ async def cb_destination(cb: CallbackQuery, state: FSMContext) -> None:
         if choice == "none" or not data.get("candidates"):
             await cb.message.answer(render("ask_destination", user.language))
             return
-        dest = PlaceCandidate.from_dict(data["candidates"][int(choice)])
-        live = data.get("live_pos")
-        start = (live[0], live[1]) if live and time.time() - live[2] <= LIVE_POS_MAX_AGE_S else None
-        if start is None:
-            await cb.message.answer(
-                render("dest_set_share", user.language, dest=html.escape(dest.name)),
-                reply_markup=main_keyboard(user.language),
-            )
-        else:
-            await cb.message.bot.send_chat_action(cb.message.chat.id, ChatAction.TYPING)
-        trip = await engine.create_trip(session, user, dest, start=start)
-        if start is not None:
-            async with engine.trip_lock(trip.id):
-                await engine.add_location(session, trip, start[0], start[1])
-    await state.update_data(candidates=None)
+        await state.update_data(chosen=data["candidates"][int(choice)], candidates=None)
+        await cb.message.answer(render("pick_mode", user.language), reply_markup=mode_keyboard(user.language))
+
+
+@router.callback_query(F.data.startswith("mode:"))
+async def cb_mode(cb: CallbackQuery, state: FSMContext) -> None:
+    mode = cb.data.split(":", 1)[1]
+    data = await state.get_data()
+    await cb.answer()
+    if cb.message:
+        await cb.message.edit_reply_markup(reply_markup=None)
+    if not data.get("chosen"):
+        return
+    async with session_scope() as session:
+        user = await load_user(session, cb)
+        user.default_mode = mode  # remember the choice for next time
+        dest = PlaceCandidate.from_dict(data["chosen"])
+        await start_trip_from_bot(cb, data, session, user, dest, mode=mode)
+    await state.update_data(chosen=None)
+
+
+async def start_trip_from_bot(cb: CallbackQuery, data: dict, session, user: User, dest: PlaceCandidate, mode=None, tour_id=None) -> None:
+    live = data.get("live_pos")
+    start = (live[0], live[1]) if live and time.time() - live[2] <= LIVE_POS_MAX_AGE_S else None
+    if start is None:
+        await cb.message.answer(
+            render("dest_set_share", user.language, dest=html.escape(dest.name)),
+            reply_markup=main_keyboard(user.language),
+        )
+    else:
+        await cb.message.bot.send_chat_action(cb.message.chat.id, ChatAction.TYPING)
+    trip = await engine.create_trip(session, user, dest, start=start, mode=mode, tour_id=tour_id)
+    if start is not None:
+        async with engine.trip_lock(trip.id):
+            await engine.add_location(session, trip, start[0], start[1])
+
 
 
 # --- Location ---------------------------------------------------------------------------
@@ -303,6 +327,61 @@ async def btn_stop(message: Message) -> None:
             await engine.end_trip(session, trip, "user")
 
 
+@router.message(F.text.in_(all_variants("btn_what")))
+async def btn_what(message: Message, state: FSMContext) -> None:
+    async with session_scope() as session:
+        user = await load_user(session, message)
+        trip = await engine.open_trip(session, user.id)
+        pos = await current_position(state, trip)
+        if pos is None:
+            await message.answer(render("no_position", user.language), reply_markup=main_keyboard(user.language))
+            return
+        # Telegram gives no compass heading: the nearest named place.
+        r = await engine.what_is_this(session, user, pos[0], pos[1], None, trip)
+    await message.answer(r.text, parse_mode=None)
+    await voice_reply(user, r.text)
+
+
+@router.message(Command("tours"))
+async def cmd_tours(message: Message) -> None:
+    async with session_scope() as session:
+        user = await load_user(session, message)
+    await message.answer(render("tours_list", user.language), reply_markup=tours_keyboard(storyteller.tours(), user.language))
+
+
+@router.callback_query(F.data.startswith("tourpick:"))
+async def cb_tourpick(cb: CallbackQuery, state: FSMContext) -> None:
+    tour_id = cb.data.split(":", 1)[1]
+    await cb.answer()
+    if cb.message:
+        await cb.message.edit_reply_markup(reply_markup=None)
+    dest = engine.tour_destination(tour_id)
+    if dest is None:
+        return
+    data = await state.get_data()
+    async with session_scope() as session:
+        user = await load_user(session, cb)
+        await start_trip_from_bot(cb, data, session, user, dest, tour_id=tour_id)
+
+
+@router.callback_query(F.data.startswith("tour:"))
+async def cb_tour(cb: CallbackQuery) -> None:
+    _, action, place_id = cb.data.split(":")
+    await cb.answer()
+    if cb.message:
+        await cb.message.edit_reply_markup(reply_markup=None)
+    async with session_scope() as session:
+        user = await load_user(session, cb)
+        trip = await engine.open_trip(session, user.id)
+        place = await engine.tour_place(session, trip.id, int(place_id), user) if trip else None
+    if place is None:
+        return
+    if action == "more":
+        text = engine.tour_more_text(user, place)
+        await cb.message.answer(text, parse_mode=None)
+        await voice_reply(user, text)
+
+
 @router.callback_query(F.data.startswith("pin:"))
 async def cb_pin(cb: CallbackQuery, state: FSMContext) -> None:
     await cb.answer()
@@ -372,6 +451,7 @@ async def setup_commands(bot: Bot) -> None:
     for lang in LANGUAGES:
         commands = [
             BotCommand(command="trip", description=render("cmd_trip", lang)),
+            BotCommand(command="tours", description=render("cmd_tours", lang)),
             BotCommand(command="settings", description=render("cmd_settings", lang)),
             BotCommand(command="help", description=render("cmd_help", lang)),
             BotCommand(command="start", description=render("cmd_start", lang)),

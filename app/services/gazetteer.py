@@ -100,6 +100,22 @@ def nearest(lat: float, lon: float, max_m: float = 300, exclude_kinds: tuple[str
     return best
 
 
+def within(lat: float, lon: float, max_m: float = 150, exclude_kinds: tuple[str, ...] = ()) -> list[tuple[dict, float]]:
+    """All named places within `max_m`, closest first (used by "What is this?")."""
+    from app.geo import haversine
+
+    places, _, _ = _load()
+    deg = max_m / 100_000 + 0.001
+    out = []
+    for p in places:
+        if abs(p["lat"] - lat) > deg or abs(p["lon"] - lon) > deg or p.get("kind") in exclude_kinds:
+            continue
+        d = haversine(lat, lon, p["lat"], p["lon"])
+        if d <= max_m:
+            out.append((p, d))
+    return sorted(out, key=lambda x: x[1])
+
+
 LANDMARK_KINDS = {
     "place_of_worship", "square", "mall", "hospital", "university", "college", "station", "bus_station",
     "stadium", "neighbourhood", "suburb", "quarter", "historic", "attraction", "museum", "monument",

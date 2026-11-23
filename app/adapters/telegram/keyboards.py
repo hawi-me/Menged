@@ -16,7 +16,8 @@ def main_keyboard(lang: str) -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text=render("btn_where", lang)), KeyboardButton(text=render("btn_time", lang))],
-            [KeyboardButton(text=render("btn_nearby", lang)), KeyboardButton(text=render("btn_stop", lang))],
+            [KeyboardButton(text=render("btn_nearby", lang)), KeyboardButton(text=render("btn_what", lang))],
+            [KeyboardButton(text=render("btn_stop", lang))],
             [KeyboardButton(text=render("btn_send_location", lang), request_location=True)],
         ],
         resize_keyboard=True,
@@ -59,3 +60,21 @@ def pins_keyboard(places: list) -> InlineKeyboardMarkup | None:
         InlineKeyboardButton(text=f"📍 {i}", callback_data=f"pin:{i - 1}") for i, _ in enumerate(places, 1)
     ]
     return InlineKeyboardMarkup(inline_keyboard=[buttons])
+
+
+def mode_keyboard(lang: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[[
+            InlineKeyboardButton(text=render("btn_commute", lang), callback_data="mode:commute"),
+            InlineKeyboardButton(text=render("btn_tour", lang), callback_data="mode:tour"),
+        ]]
+    )
+
+
+def tours_keyboard(tours: list[dict], lang: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=f"🏛 {t['title'].get(lang) or t['title']['en']} · {len(t['stops'])}", callback_data=f"tourpick:{t['id']}")]
+            for t in tours
+        ]
+    )

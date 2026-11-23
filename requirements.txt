@@ -10,3 +10,4 @@ pydantic-settings>=2.4
 polyline>=2.0
 gTTS>=2.5
 rapidfuzz>=3.9
+anthropic>=0.70

@@ -39,6 +39,8 @@ class OsmPlace:
     kind: str
     lat: float
     lon: float
+    wikipedia: str | None = None  # OSM "wikipedia" tag, e.g. "en:Meskel Square"
+    wikidata: str | None = None
 
 
 def _kind(tags: dict) -> str:
@@ -67,7 +69,17 @@ def _parse(elements: list[dict]) -> list[OsmPlace]:
             continue
         seen.add(osm_id)
         out.append(
-            OsmPlace(osm_id, name, tags.get("name:am"), tags.get("name:en"), _kind(tags), float(lat), float(lon))
+            OsmPlace(
+                osm_id,
+                name,
+                tags.get("name:am"),
+                tags.get("name:en"),
+                _kind(tags),
+                float(lat),
+                float(lon),
+                tags.get("wikipedia"),
+                tags.get("wikidata"),
+            )
         )
     return out
 

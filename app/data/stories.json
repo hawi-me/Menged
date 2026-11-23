@@ -1,0 +1,228 @@
+{
+  "_note": "Hand-written stories for the demo places. Facts are limited to well-documented ones. REVIEW EVERY ENTRY before a demo; the Amharic text is a first draft and needs a native speaker. Coordinates come from addis_places.json (OpenStreetMap) except where marked approx.",
+  "places": [
+    {
+      "id": "meskel_square",
+      "name": "Meskel Square",
+      "name_am": "መስቀል አደባባይ",
+      "aliases": ["መስቀል አደባባይ", "Meskel Adebabay"],
+      "lat": 9.010629, "lon": 38.761272,
+      "short": {
+        "en": "Meskel Square is the city's main square, where the Meskel festival is celebrated every September.",
+        "am": "መስቀል አደባባይ የከተማዋ ዋና አደባባይ ነው፤ የመስቀል በዓል በየዓመቱ መስከረም ላይ እዚህ ይከበራል።"
+      },
+      "long": {
+        "en": "Meskel Square is the city's main square, where the Meskel festival is celebrated every September. Meskel marks the finding of the True Cross, and on the eve of the feast a huge bonfire called the Demera is lit here in front of crowds of thousands. UNESCO lists the celebration as part of the world's intangible cultural heritage. The square is also used for concerts, rallies and the start of the Great Ethiopian Run."
+      }
+    },
+    {
+      "id": "red_terror_museum",
+      "name": "Red Terror Martyrs' Memorial Museum",
+      "name_am": "የቀይ ሽብር ሰማዕታት መታሰቢያ ሙዚየም",
+      "aliases": ["Red Terror Museum", "የቀይ ሽብር ሰማዕታት መታሰቢያ ሙዚየም"],
+      "lat": 9.010194, "lon": 38.762973,
+      "short": {
+        "en": "The Red Terror Martyrs' Memorial Museum remembers the people killed under the Derg military government in the late 1970s.",
+        "am": "የቀይ ሽብር ሰማዕታት መታሰቢያ ሙዚየም በደርግ ዘመን የተገደሉትን ሰዎች ያስታውሳል።"
+      },
+      "long": {
+        "en": "The Red Terror Martyrs' Memorial Museum remembers the people killed under the Derg military government in the late 1970s. It opened in 2010. Inside are photographs, personal belongings and the remains of victims, and many of the guides are survivors or relatives of those who died."
+      }
+    },
+    {
+      "id": "addis_stadium",
+      "name": "Addis Ababa Stadium",
+      "aliases": ["Addis Ababa Stadium", "Ethiopia Stadium"],
+      "lat": 9.013331, "lon": 38.756432,
+      "short": {
+        "en": "Addis Ababa Stadium is the city's historic football ground. Ethiopia won the Africa Cup of Nations here in 1962.",
+        "am": "አዲስ አበባ ስታዲየም የከተማዋ ታሪካዊ የእግር ኳስ ሜዳ ነው። ኢትዮጵያ በ1962 እ.ኤ.አ. የአፍሪካ ዋንጫን እዚህ አሸንፋለች።"
+      },
+      "long": {
+        "en": "Addis Ababa Stadium is the city's historic football ground. Ethiopia hosted the Africa Cup of Nations in 1962 and won the final here, the country's only continental title. The stadium is still home to many league matches and athletics meetings."
+      }
+    },
+    {
+      "id": "lion_of_judah",
+      "name": "Lion of Judah monument",
+      "aliases": ["The Lion of Judah of Menelik II", "Lion of Judah", "La Gare"],
+      "lat": 9.010876, "lon": 38.753138,
+      "short": {
+        "en": "This statue of the Lion of Judah, the emblem of Ethiopia's emperors, stands near La Gare, the city's old railway station.",
+        "am": "ይህ የይሁዳ አንበሳ ሐውልት የኢትዮጵያ ነገሥታት ምልክት ሲሆን በቀድሞው የባቡር ጣቢያ (ላጋር) አጠገብ ይገኛል።"
+      },
+      "long": {
+        "en": "This statue of the Lion of Judah, the emblem of Ethiopia's emperors, stands near La Gare, the city's old railway station. The station was the Addis Ababa end of the railway to Djibouti, which for decades was the country's main link to the sea."
+      }
+    },
+    {
+      "id": "unity_park",
+      "name": "Unity Park",
+      "name_am": "አንድነት ፓርክ",
+      "aliases": ["Andenet Park", "Unity Park Entrance", "Andenet Park Megbiya"],
+      "lat": 9.022564, "lon": 38.76329,
+      "short": {
+        "en": "Unity Park opened in 2019 in the grounds of the palace built by Emperor Menelik the Second.",
+        "am": "አንድነት ፓርክ በ2019 እ.ኤ.አ. በዳግማዊ ምኒልክ ቤተ መንግሥት ግቢ ውስጥ ተከፈተ።"
+      },
+      "long": {
+        "en": "Unity Park opened in 2019 in the grounds of the palace built by Emperor Menelik the Second. Visitors can see historic palace buildings, including the banquet hall and the emperor's living quarters, as well as gardens and a zoo with Ethiopian black-maned lions."
+      }
+    },
+    {
+      "id": "holy_trinity",
+      "name": "Holy Trinity Cathedral",
+      "name_am": "ቅድስት ሥላሴ ካቴድራል",
+      "aliases": ["Kidist Selassie", "Holy Trinity Cathedral", "ቅድስት ሥላሴ"],
+      "lat": 9.030802, "lon": 38.766491,
+      "short": {
+        "en": "Holy Trinity Cathedral was built to celebrate the end of the Italian occupation. Emperor Haile Selassie is buried here.",
+        "am": "ቅድስት ሥላሴ ካቴድራል የጣሊያን ወረራ ማብቃቱን ለማሰብ ተሠራ። ቀዳማዊ ኃይለ ሥላሴ እዚህ ተቀብረዋል።"
+      },
+      "long": {
+        "en": "Holy Trinity Cathedral was built in the 1940s to celebrate the end of the Italian occupation. Emperor Haile Selassie and Empress Menen are buried inside. In the churchyard lie many Ethiopians who fought the occupation, and the British campaigner Sylvia Pankhurst, a lifelong supporter of Ethiopia."
+      }
+    },
+    {
+      "id": "arat_kilo",
+      "name": "Arat Kilo",
+      "name_am": "አራት ኪሎ",
+      "aliases": ["አራት ኪሎ", "Miyazia 27 Square", "Arat Kilo"],
+      "lat": 9.032948, "lon": 38.763382,
+      "short": {
+        "en": "Arat Kilo means four kilo. The tall monument in the square celebrates the liberation of Ethiopia in 1941.",
+        "am": "አራት ኪሎ ላይ ያለው ሐውልት በ1933 ዓ.ም. የኢትዮጵያን ነፃነት መመለስ ያስታውሳል።"
+      },
+      "long": {
+        "en": "Arat Kilo means four kilo. The tall monument in the square, also called Miyazia 27 Square, celebrates the liberation of Ethiopia from Italian occupation in 1941. Around it are Addis Ababa University's science faculty, the Parliament and several government offices."
+      }
+    },
+    {
+      "id": "taitu_hotel",
+      "name": "Taitu Hotel",
+      "aliases": ["Taitu Hotel", "Itege Taitu Hotel"],
+      "lat": 9.030964, "lon": 38.754409,
+      "short": {
+        "en": "The Taitu Hotel was Ethiopia's first hotel, founded by Empress Taytu, the wife of Menelik the Second.",
+        "am": "ጣይቱ ሆቴል በእቴጌ ጣይቱ የተመሠረተ የኢትዮጵያ የመጀመሪያው ሆቴል ነው።"
+      },
+      "long": {
+        "en": "The Taitu Hotel was Ethiopia's first hotel, founded around 1898 by Empress Taytu, the wife of Menelik the Second. Taytu was also a co-founder of Addis Ababa and a military leader at the Battle of Adwa. The hotel is still open, in the heart of Piazza."
+      }
+    },
+    {
+      "id": "piazza",
+      "name": "Piazza",
+      "name_am": "ፒያሳ",
+      "aliases": ["Piassa", "Piassa (piazza)", "ፒያሳ", "ፒያሳ አካባቢ"],
+      "lat": 9.033698, "lon": 38.754754,
+      "short": {
+        "en": "Piazza is one of the oldest parts of the city, known for its jewellery shops, cafés and Italian-era buildings.",
+        "am": "ፒያሳ ከከተማዋ ጥንታዊ ሰፈሮች አንዱ ሲሆን በወርቅ ቤቶቹና ካፌዎቹ ይታወቃል።"
+      },
+      "long": {
+        "en": "Piazza is one of the oldest parts of the city, known for its jewellery shops, cafés and Italian-era buildings. Its name comes from the Italian word for a town square, from the years of the Italian occupation in the late 1930s. Before that, it was already the main market and business area near the palace."
+      }
+    },
+    {
+      "id": "menelik_statue",
+      "name": "Statue of Menelik II",
+      "name_am": "የዳግማዊ ምኒልክ ሐውልት",
+      "aliases": ["ዳግማዊ ምኒሊክ", "Statue of Menelik II", "Menelik Square"],
+      "lat": 9.035836, "lon": 38.752412,
+      "short": {
+        "en": "This statue honours Emperor Menelik the Second, who founded Addis Ababa and led Ethiopia to victory at Adwa in 1896.",
+        "am": "ይህ ሐውልት አዲስ አበባን የመሠረቱትንና በ1888 ዓ.ም. አድዋ ላይ ድል ያደረጉትን ዳግማዊ ምኒልክን ያከብራል።"
+      },
+      "long": {
+        "en": "This statue honours Emperor Menelik the Second, who founded Addis Ababa with Empress Taytu in 1886 and led Ethiopia to victory over Italy at the Battle of Adwa in 1896. Every year on Adwa Victory Day, the second of March, crowds gather around this statue."
+      }
+    },
+    {
+      "id": "st_george",
+      "name": "St. George's Cathedral",
+      "name_am": "ቅዱስ ጊዮርጊስ ካቴድራል",
+      "aliases": ["Giorgis", "Kidus Giorgis", "St George Cathedral", "ቅዱስ ጊዮርጊስ"],
+      "lat": 9.0373, "lon": 38.7509,
+      "_coords": "approx, verify on the map",
+      "short": {
+        "en": "St. George's Cathedral was built after the victory at Adwa. Emperor Haile Selassie was crowned here in 1930.",
+        "am": "ቅዱስ ጊዮርጊስ ካቴድራል ከአድዋ ድል በኋላ ተሠራ። ቀዳማዊ ኃይለ ሥላሴ እዚህ በ1923 ዓ.ም. ዘውድ ጫኑ።"
+      },
+      "long": {
+        "en": "St. George's Cathedral was built by Emperor Menelik the Second after the victory at Adwa, and is named after Saint George, whose icon was carried into the battle. Empress Zewditu and Emperor Haile Selassie were both crowned here. The church is octagonal, and a small museum in the grounds shows crowns, robes and manuscripts."
+      }
+    },
+    {
+      "id": "city_hall",
+      "name": "Addis Ababa City Hall",
+      "name_am": "የአዲስ አበባ ከተማ አስተዳደር",
+      "aliases": ["Addis Ababa City Hall", "Addis Ababa City Administrative Council Office"],
+      "lat": 9.035016, "lon": 38.750951,
+      "short": {
+        "en": "Addis Ababa City Hall, with its clock tower, looks down Churchill Avenue, one of the city's main streets.",
+        "am": "የአዲስ አበባ ከተማ አዳራሽ ከሰዓት ማማው ጋር ቸርችል ጎዳናን ቁልቁል ያያል።"
+      },
+      "long": {
+        "en": "Addis Ababa City Hall, with its clock tower, looks down Churchill Avenue, one of the city's main streets. It houses the city government and a theatre, and from its steps you can see all the way down the avenue towards the old railway station."
+      }
+    },
+    {
+      "id": "national_museum",
+      "name": "National Museum of Ethiopia",
+      "name_am": "የኢትዮጵያ ብሔራዊ ሙዚየም",
+      "aliases": ["National Museum", "የኢትዮጵያ ብሔራዊ ሙዚየም"],
+      "lat": 9.03802, "lon": 38.761857,
+      "short": {
+        "en": "The National Museum is home to Lucy, or Dinkinesh, a 3.2 million year old skeleton of an early human ancestor.",
+        "am": "ብሔራዊ ሙዚየሙ የ3.2 ሚሊዮን ዓመት ዕድሜ ያላት የድንቅነሽ (ሉሲ) አጽም መኖሪያ ነው።"
+      },
+      "long": {
+        "en": "The National Museum is home to Lucy, or Dinkinesh, a 3.2 million year old skeleton of an early human ancestor found in the Afar region of Ethiopia in 1974. Dinkinesh means you are wonderful in Amharic. The museum also shows royal objects, traditional crafts and modern Ethiopian art."
+      }
+    },
+    {
+      "id": "yekatit_12",
+      "name": "Yekatit 12 Monument",
+      "name_am": "የየካቲት 12 መታሰቢያ ሐውልት",
+      "aliases": ["Yekatit 12 monument", "የካቲት 12 መታሰቢያ ሐውልት", "Sidist Kilo monument"],
+      "lat": 9.043839, "lon": 38.761227,
+      "short": {
+        "en": "The Yekatit 12 Monument remembers the thousands of people killed in the city in February 1937, during the Italian occupation.",
+        "am": "የየካቲት 12 መታሰቢያ ሐውልት በ1929 ዓ.ም. በጣሊያን ወረራ ወቅት የተገደሉትን በሺዎች የሚቆጠሩ ሰዎች ያስታውሳል።"
+      },
+      "long": {
+        "en": "The Yekatit 12 Monument remembers the thousands of people killed in the city in February 1937, during the Italian occupation. The killings followed an attempt on the life of the Italian viceroy, Rodolfo Graziani. Yekatit 12 is the date in the Ethiopian calendar, and it is still a day of remembrance."
+      }
+    },
+    {
+      "id": "aau_sidist_kilo",
+      "name": "Addis Ababa University, Sidist Kilo",
+      "name_am": "አዲስ አበባ ዩኒቨርሲቲ ስድስት ኪሎ",
+      "aliases": ["Sidist Kilo", "ስድስት ኪሎ", "Addis Ababa University", "Institute of Ethiopian Studies"],
+      "lat": 9.047562, "lon": 38.760676,
+      "short": {
+        "en": "This is the main campus of Addis Ababa University. Its Ethnological Museum is in Emperor Haile Selassie's former palace.",
+        "am": "ይህ የአዲስ አበባ ዩኒቨርሲቲ ዋና ግቢ ነው። የሥነ ብሔረሰብ ሙዚየሙ በቀድሞው የኃይለ ሥላሴ ቤተ መንግሥት ውስጥ ነው።"
+      },
+      "long": {
+        "en": "This is the main campus of Addis Ababa University, founded in 1950 as the University College of Addis Ababa. Emperor Haile Selassie gave his Genete Leul palace to the university, and it now holds the Institute of Ethiopian Studies and its Ethnological Museum, with the emperor's bedroom still on display."
+      }
+    },
+    {
+      "id": "merkato",
+      "name": "Merkato",
+      "name_am": "መርካቶ",
+      "aliases": ["Mercato", "Addis Merkato", "መርካቶ"],
+      "lat": 9.0316, "lon": 38.7395,
+      "_coords": "approx, verify on the map",
+      "short": {
+        "en": "Merkato is one of the largest open-air markets in Africa, with thousands of shops and stalls.",
+        "am": "መርካቶ በአፍሪካ ካሉ ትልልቅ ክፍት ገበያዎች አንዱ ነው።"
+      },
+      "long": {
+        "en": "Merkato is one of the largest open-air markets in Africa, with thousands of shops and stalls. Each area sells something different: spices, coffee, cloth, livestock, electronics, and even recycled metal and plastic made into new goods. Its name comes from the Italian word for market."
+      }
+    }
+  ]
+}

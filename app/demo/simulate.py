@@ -43,6 +43,63 @@ def start(user_id: int, speedup: float = 10.0) -> str | None:
     return demo.dest["name"]
 
 
+TOUR_STEP_S = 5.0
+WALK_MPS = 1.3
+
+
+async def start_tour(user_id: int, tour_id: str, speedup: float = 8.0) -> int:
+    """Create a tour trip at its first stop and walk it in the background.
+    Returns the trip id straight away."""
+    from app.services import storyteller
+
+    tour = storyteller.tour_by_id(tour_id)
+    stops = [storyteller.demo_by_id(i) for i in tour["stops"]]
+    # Start ~80 m before the first stop so the first story plays shortly after.
+    first = stops[0]
+    start = (first["lat"] - 0.0007, first["lon"])
+    t0 = utcnow()
+    async with session_scope() as session:
+        user = await session.get(User, user_id)
+        dest = engine.tour_destination(tour_id)
+        trip = await engine.create_trip(session, user, dest, start=start, now=t0, simulated=True, tour_id=tour_id)
+        trip_id = trip.id
+    cancel(user_id)
+    _tasks[user_id] = asyncio.create_task(_walk(trip_id, max(1.0, min(speedup, 60.0)), t0))
+    return trip_id
+
+
+async def _walk(trip_id: int, speedup: float, t0, sleep: bool = True) -> None:
+    async with session_scope() as session:
+        trip = await session.get(Trip, trip_id)
+        route = Route.from_polyline(trip.route_line)
+        dest = (trip.dest_lat, trip.dest_lon)
+        user_id = trip.user_id
+    elapsed, along, extra = 0.0, 0.0, 0
+    try:
+        while True:
+            done = along >= route.length_m
+            if done:
+                extra += 1
+                if extra > 5:
+                    break
+            lat, lon = route.point_at(along) if not done else dest
+            now = t0 + timedelta(seconds=elapsed)
+            async with session_scope() as session:
+                trip = await session.get(Trip, trip_id)
+                if trip is None or trip.status not in Status.OPEN:
+                    break
+                async with engine.trip_lock(trip_id):
+                    await engine.add_location(session, trip, lat, lon, 6.0, recorded_at=now, now=now)
+            elapsed += TOUR_STEP_S
+            along += WALK_MPS * TOUR_STEP_S
+            if sleep:
+                await asyncio.sleep(TOUR_STEP_S / speedup)
+    except asyncio.CancelledError:
+        raise
+    finally:
+        _tasks.pop(user_id, None)
+
+
 async def run(user_id: int, speedup: float, jitter_m: float = 6.0, sleep: bool = True) -> int | None:
     demo = load_demo()
     if demo is None:

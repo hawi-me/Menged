@@ -11,8 +11,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.api import schemas
 from app.adapters.base import OutMessage
-from app.db import get_session
+from app.db import get_session, session_scope
 from app.engine import trips as engine
+from app.engine.templates import render
+from app.geo import haversine
+from app.services import storyteller
 from app.models import Notification, Trip, User
 from app.services import push
 from app.services.http import PlaceCandidate, ServiceError
@@ -83,13 +86,16 @@ async def register_device(body: schemas.DeviceIn, session: AsyncSession = Depend
 
 @router.get("/me/settings", response_model=schemas.Settings)
 async def get_settings_(user: User = Depends(current_user)):
-    return schemas.Settings(language=user.language, voice_on=user.voice_on, alert_level=user.alert_level)
+    return schemas.Settings(
+        language=user.language, voice_on=user.voice_on, alert_level=user.alert_level, default_mode=user.default_mode
+    )
 
 
 @router.put("/me/settings", response_model=schemas.Settings)
 async def put_settings(body: schemas.Settings, user: User = Depends(current_user), session: AsyncSession = Depends(get_session)):
     user = await session.merge(user)
     user.language, user.voice_on, user.alert_level = body.language, body.voice_on, body.alert_level
+    user.default_mode = body.default_mode
     return body
 
 
@@ -128,7 +134,11 @@ async def where(lat: float, lon: float, user: User = Depends(current_user), sess
 @router.post("/trips", response_model=schemas.TripOut, status_code=201)
 async def create_trip(body: schemas.TripIn, user: User = Depends(current_user), session: AsyncSession = Depends(get_session)):
     user = await session.merge(user)
-    if body.destination is not None:
+    if body.tour_id is not None:
+        dest = engine.tour_destination(body.tour_id)
+        if dest is None:
+            raise HTTPException(404, "tour not found")
+    elif body.destination is not None:
         dest = PlaceCandidate(body.destination.name or "Destination", body.destination.lat, body.destination.lon)
     elif body.destination_query:
         try:
@@ -141,7 +151,7 @@ async def create_trip(body: schemas.TripIn, user: User = Depends(current_user), 
     else:
         raise HTTPException(422, "destination or destination_query is required")
     start = (body.start.lat, body.start.lon) if body.start else None
-    trip = await engine.create_trip(session, user, dest, start=start)
+    trip = await engine.create_trip(session, user, dest, start=start, mode=body.mode, tour_id=body.tour_id)
     return trip_out(trip)
 
 
@@ -185,3 +195,81 @@ async def end_trip(trip_id: int, user: User = Depends(current_user), session: As
     async with engine.trip_lock(trip.id):
         await engine.end_trip(session, trip, "user")
     return trip_out(trip)
+
+
+
+# --- Tour mode --------------------------------------------------------------------------
+def tour_out(t: dict, lang: str) -> schemas.TourOut:
+    stops = [storyteller.demo_by_id(i) for i in t["stops"]]
+    d = sum(haversine(a["lat"], a["lon"], b["lat"], b["lon"]) for a, b in zip(stops, stops[1:])) * 1.2
+    return schemas.TourOut(
+        id=t["id"],
+        title=t["title"].get(lang) or t["title"]["en"],
+        summary=t["summary"].get(lang) or t["summary"]["en"],
+        stops=[
+            schemas.TourStop(id=p["id"], name=(st := storyteller.demo_story(p, lang)).place, lat=p["lat"], lon=p["lon"], story=st.short)
+            for p in stops
+        ],
+        distance_m=round(d),
+        minutes=max(1, round(d / 1.3 / 60 + len(stops) * 3)),  # walking + a few minutes per stop
+    )
+
+
+@router.get("/tours", response_model=list[schemas.TourOut])
+async def list_tours(user: User = Depends(current_user)):
+    return [tour_out(t, user.language) for t in storyteller.tours()]
+
+
+@router.get("/tours/{tour_id}", response_model=schemas.TourOut)
+async def get_tour(tour_id: str, user: User = Depends(current_user)):
+    t = storyteller.tour_by_id(tour_id)
+    if t is None:
+        raise HTTPException(404, "tour not found")
+    return tour_out(t, user.language)
+
+
+@router.post("/tours/{tour_id}/simulate", response_model=schemas.TripOut, status_code=201)
+async def simulate_tour(tour_id: str, speedup: float = 8.0, user: User = Depends(current_user)):
+    """Demo: walk the tour on a virtual clock through the real engine (no GPS needed).
+    Poll /v1/trips/{id}/messages for the stories."""
+    from app.demo import simulate
+
+    if storyteller.tour_by_id(tour_id) is None:
+        raise HTTPException(404, "tour not found")
+    trip_id = await simulate.start_tour(user.id, tour_id, speedup=speedup)
+    async with session_scope() as session:
+        trip = await session.get(Trip, trip_id)
+        return trip_out(trip)
+
+
+@router.get("/trips/{trip_id}/places/{place_id}/story", response_model=schemas.StoryOut)
+async def place_story(trip_id: int, place_id: int, user: User = Depends(current_user), session: AsyncSession = Depends(get_session)):
+    """"Tell me more": the long story for a place announced on this trip."""
+    place = await engine.tour_place(session, trip_id, place_id, user)
+    if place is None or not place.story_short:
+        raise HTTPException(404, "no story for this place")
+    return schemas.StoryOut(
+        place_id=place.id,
+        place=place.display_name(user.language),
+        short=place.story_short,
+        long=place.story_long or place.story_short,
+        source=place.story_source or "menged",
+        source_url=place.story_url or "",
+        credit=render("tour_credit", user.language) if place.story_source == "wikipedia" else None,
+    )
+
+
+@router.get("/what", response_model=schemas.WhatOut)
+async def what(
+    lat: float,
+    lon: float,
+    heading: float | None = Query(None, ge=0, le=360, description="Compass heading the phone points to"),
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """"What is this?": the named place in front of the user (or nearest without a heading)."""
+    trip = await engine.open_trip(session, user.id)
+    r = await engine.what_is_this(session, user, lat, lon, heading, trip)
+    return schemas.WhatOut(
+        text=r.text, name=r.name, source=r.source, source_url=r.url, lat=r.lat, lon=r.lon, distance_m=r.distance_m
+    )

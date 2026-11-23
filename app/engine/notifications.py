@@ -22,7 +22,7 @@ from app.adapters import base as channels
 from app.adapters.base import Action, OutMessage
 from app.config import get_settings
 from app.engine.templates import fmt_minutes, render
-from app.geo import haversine
+from app.geo import angle_diff, bearing, haversine
 from app.models import Notification, Priority, Status, Trip, TripPlace, User
 from app.text.amharic import normalize
 
@@ -49,6 +49,7 @@ class Ctx:
     street_changed: bool = False
     became: str | None = None  # status the trip just changed to
     moving: bool = False
+    heading: float | None = None  # direction of travel, degrees (None = unknown)
     places: list[TripPlace] = field(default_factory=list)
 
 
@@ -140,6 +141,64 @@ def _rule_new_place(trip: Trip, user: User, ctx: Ctx, sent: set[str]) -> OutMess
     msg = make("new_place", user, Priority.NORMAL, key=f"place:{place.osm_id}", place=place.display_name(user.language))
     msg.params["place_id"] = place.id
     return msg
+
+
+def side_of(heading: float | None, lat: float, lon: float, p_lat: float, p_lon: float) -> str | None:
+    """left | right | ahead relative to the direction of travel, or None if unknown."""
+    if heading is None:
+        return None
+    diff = angle_diff(heading, bearing(lat, lon, p_lat, p_lon))
+    if abs(diff) <= 25:
+        return "ahead"
+    return "right" if diff > 0 else "left"
+
+
+def tour_text(user: User, place: str, story: str, side: str | None) -> tuple[str, str]:
+    """(message type, text) for a tour story."""
+    if side is None:
+        return "tour_story_near", render("tour_story_near", user.language, place=place, story=story)
+    side_word = render(f"side_{side}", user.language)
+    return "tour_story", render("tour_story", user.language, side=side_word, place=place, story=story)
+
+
+def _rule_tour_place(trip: Trip, user: User, ctx: Ctx, sent: set[str]) -> OutMessage | None:
+    """Tour mode: a short story about the closest story-bearing place, once each."""
+    s = get_settings()
+    if trip.mode != "tour" or ctx.lat is None or trip.status not in (Status.ACTIVE, Status.APPROACHING):
+        return None
+    best: tuple[float, TripPlace] | None = None
+    for p in ctx.places:
+        if not p.story_short or p.announced_at is not None or f"place:{p.osm_id}" in sent:
+            continue
+        d = haversine(ctx.lat, ctx.lon, p.lat, p.lon)
+        if d <= s.tour_radius_m and (best is None or d < best[0]):
+            best = (d, p)
+    if best is None:
+        return None
+    place = best[1]
+    name = place.display_name(user.language)
+    side = side_of(ctx.heading, ctx.lat, ctx.lon, place.lat, place.lon)
+    type_, text = tour_text(user, name, place.story_short, side)
+    if place.story_source == "wikipedia":
+        text += "\n— " + render("tour_credit", user.language)
+    return OutMessage(
+        type=type_,
+        text=text,
+        params={
+            "place_id": place.id,
+            "place": name,
+            "side": side,
+            "source": place.story_source,
+            "source_url": place.story_url or "",
+            "has_more": bool(place.story_long and place.story_long != place.story_short),
+        },
+        priority=Priority.NORMAL,
+        key=f"place:{place.osm_id}",
+        actions=[
+            *([Action(f"tour:more:{place.id}", render("btn_more", user.language))] if place.story_long else []),
+            Action(f"tour:skip:{place.id}", render("btn_skip", user.language)),
+        ],
+    )
 
 
 def _rule_new_street(trip: Trip, user: User, ctx: Ctx, sent: set[str]) -> OutMessage | None:
@@ -244,7 +303,10 @@ def within_limits(recent: list[datetime], now: datetime) -> bool:
 async def evaluate(session: AsyncSession, user: User, trip: Trip, ctx: Ctx) -> list[OutMessage]:
     """Run all rules and send what passes. Returns the messages sent."""
     sent = await _sent_keys(session, trip)
-    allowed = LEVELS.get(user.alert_level, LEVELS["normal"])
+    allowed = set(LEVELS.get(user.alert_level, LEVELS["normal"]))
+    tour = trip.mode == "tour"
+    if tour:  # the user asked for stories: never filter them out as "too chatty"
+        allowed.add(Priority.NORMAL)
     out: list[OutMessage] = []
 
     # High priority: always sent, never limited.
@@ -264,8 +326,9 @@ async def evaluate(session: AsyncSession, user: User, trip: Trip, ctx: Ctx) -> l
         return out
     last = recent[0] if recent else await _last_sent(session, trip)
     candidates = [
+        _rule_tour_place(trip, user, ctx, sent),
         _rule_time_left(trip, user, ctx, sent),
-        _rule_new_place(trip, user, ctx, sent),
+        None if tour else _rule_new_place(trip, user, ctx, sent),
         _rule_new_street(trip, user, ctx, sent),
         _rule_food_offer(trip, user, ctx, sent),
         _rule_still_here(trip, user, ctx, sent, last),
@@ -274,7 +337,7 @@ async def evaluate(session: AsyncSession, user: User, trip: Trip, ctx: Ctx) -> l
         if msg is None or msg.priority not in allowed:
             continue
         await deliver(session, user, trip, msg, ctx.now)
-        if msg.type == "new_place":
+        if msg.type in ("new_place", "tour_story", "tour_story_near"):
             for p in ctx.places:
                 if p.id == msg.params.get("place_id"):
                     p.announced_at = ctx.now

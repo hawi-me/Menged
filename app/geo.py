@@ -20,6 +20,20 @@ def haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * EARTH_R * math.asin(math.sqrt(a))
 
 
+def bearing(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Initial compass bearing from point 1 to point 2, degrees 0-360 (0 = north)."""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dl = math.radians(lon2 - lon1)
+    x = math.sin(dl) * math.cos(p2)
+    y = math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)
+    return (math.degrees(math.atan2(x, y)) + 360) % 360
+
+
+def angle_diff(a: float, b: float) -> float:
+    """Signed smallest difference b - a in degrees, -180..180 (positive = clockwise/right)."""
+    return (b - a + 180) % 360 - 180
+
+
 def encode(points: list[tuple[float, float]]) -> str:
     return polyline_codec.encode(points, 5)
 

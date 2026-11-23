@@ -237,6 +237,49 @@ TEXTS: dict[str, dict[str, str]] = {
     "btn_language": {"en": "🌐 Language", "am": "🌐 ቋንቋ"},
     "btn_voice": {"en": "🔊 Voice: {state}", "am": "🔊 ድምፅ፦ {state}"},
     "btn_level": {"en": "🔔 Alerts: {level}", "am": "🔔 ማሳወቂያ፦ {level}"},
+    # --- Tour mode ----------------------------------------------------------
+    "tour_story": {
+        "en": "🏛 On your {side} is {place}. {story}",
+        "am": "🏛 በ{side}ዎ {place} አለ። {story}",
+    },
+    "tour_story_near": {
+        "en": "🏛 Nearby: {place}. {story}",
+        "am": "🏛 በአቅራቢያ፦ {place}። {story}",
+    },
+    "side_left": {"en": "left", "am": "ግራ"},
+    "side_right": {"en": "right", "am": "ቀኝ"},
+    "side_ahead": {"en": "ahead", "am": "ፊት"},
+    "tour_more": {"en": "🏛 {place}\n\n{story}", "am": "🏛 {place}\n\n{story}"},
+    "tour_credit": {"en": "Source: Wikipedia", "am": "ምንጭ፦ ዊኪፔዲያ"},
+    "tour_skipped": {"en": "👍 Skipped.", "am": "👍 ታልፏል።"},
+    "what_is_this": {"en": "👉 {place}. {story}", "am": "👉 {place}። {story}"},
+    "what_is_this_kind": {"en": "👉 {place} ({kind}).", "am": "👉 {place} ({kind})።"},
+    "what_is_this_none": {
+        "en": "🤷 I can't find a named place in that direction. Try turning slowly or moving closer.",
+        "am": "🤷 በዚያ አቅጣጫ ስም ያለው ቦታ አላገኘሁም። ቀስ ብለው ይዙሩ ወይም ይቅረቡ።",
+    },
+    "pick_mode": {
+        "en": "How should I guide you?\n🚶 Commute: short updates.\n🏛 Tour: stories about the places you pass.",
+        "am": "እንዴት ልምራዎት?\n🚶 መደበኛ፦ አጭር መረጃ።\n🏛 ጉብኝት፦ ስለሚያልፏቸው ቦታዎች ታሪክ።",
+    },
+    "btn_commute": {"en": "🚶 Commute", "am": "🚶 መደበኛ"},
+    "btn_tour": {"en": "🏛 Tour", "am": "🏛 ጉብኝት"},
+    "btn_more": {"en": "📖 Tell me more", "am": "📖 ተጨማሪ ንገረኝ"},
+    "btn_skip": {"en": "⏭ Skip", "am": "⏭ እለፍ"},
+    "btn_what": {"en": "👉 What is this?", "am": "👉 ይህ ምንድነው?"},
+    "mode_set": {
+        "en": "{icon} {mode} mode on.",
+        "am": "{icon} {mode} ሁነታ በርቷል።",
+    },
+    "tours_list": {
+        "en": "🗺 Guided walking tours. Pick one, then share your live location at the first stop:",
+        "am": "🗺 የእግር ጉብኝቶች። አንዱን ይምረጡ፣ ከዚያ በመጀመሪያው ቦታ ቀጥታ አካባቢዎን ያጋሩ፦",
+    },
+    "tour_started": {
+        "en": "🏛 {title}: {stops} stops, about {km} km. Head to {first}. I'll tell you a story at each stop.",
+        "am": "🏛 {title}፦ {stops} ቦታዎች፣ በግምት {km} ኪ.ሜ። ወደ {first} ይሂዱ። በእያንዳንዱ ቦታ ታሪክ እነግርዎታለሁ።",
+    },
+    "cmd_tours": {"en": "Guided walking tours", "am": "የእግር ጉብኝቶች"},
     # --- Bot command descriptions ---------------------------------------
     "cmd_start": {"en": "Start / choose language", "am": "ጀምር / ቋንቋ ምረጥ"},
     "cmd_trip": {"en": "Start a new trip", "am": "አዲስ ጉዞ ጀምር"},

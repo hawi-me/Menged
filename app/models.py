@@ -87,6 +87,7 @@ class User(TimestampMixin, Base):
     language: Mapped[str] = mapped_column(String(8), default="en")
     voice_on: Mapped[bool] = mapped_column(Boolean, default=True)
     alert_level: Mapped[str] = mapped_column(String(16), default="normal")  # quiet | normal | chatty
+    default_mode: Mapped[str] = mapped_column(String(16), default="commute", server_default="commute")  # commute | tour
 
     trips: Mapped[list["Trip"]] = relationship(back_populates="user")
 
@@ -134,6 +135,10 @@ class Trip(TimestampMixin, Base):
     last_food_offer_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     simulated: Mapped[bool] = mapped_column(Boolean, default=False)
 
+    # Tour mode: stories about places passed. `tour_id` = a ready-made walking tour.
+    mode: Mapped[str] = mapped_column(String(16), default="commute", server_default="commute")
+    tour_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
     user: Mapped[User] = relationship(back_populates="trips")
 
 
@@ -164,6 +169,13 @@ class TripPlace(TimestampMixin, Base):
     distance_from_route_m: Mapped[float | None] = mapped_column(Float, nullable=True)
     along_route_m: Mapped[float | None] = mapped_column(Float, nullable=True)
     announced_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    # Tour mode. Facts only from a hand-checked story or a Wikipedia summary.
+    wikipedia: Mapped[str | None] = mapped_column(String(255), nullable=True)  # OSM tag, "en:Title"
+    wikidata: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    story_short: Mapped[str | None] = mapped_column(Text, nullable=True)
+    story_long: Mapped[str | None] = mapped_column(Text, nullable=True)
+    story_source: Mapped[str | None] = mapped_column(String(16), nullable=True)  # menged | wikipedia
+    story_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
 
     FOOD_KINDS = ("restaurant", "cafe", "fast_food")
 

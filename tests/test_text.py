@@ -14,7 +14,8 @@ def test_every_template_has_english_and_renders_in_amharic():
         assert "en" in variants, key
         params = {"dest": "X", "km": "1", "minutes": 5, "place": "P", "street": "S", "landmark": "L",
                   "count": 2, "query": "q", "language": "L", "voice": "v", "level": "l", "state": "s",
-                  "n": 1, "name": "N", "kind": "k", "meters": 10}
+                  "n": 1, "name": "N", "kind": "k", "meters": 10,
+                  "side": "left", "story": "St", "icon": "i", "mode": "m", "title": "T", "stops": 5, "first": "F"}
         render(key, "am", **params)
         render(key, "fr", **params)  # unknown language falls back to English
 
