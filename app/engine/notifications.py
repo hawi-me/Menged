@@ -24,6 +24,7 @@ from app.config import get_settings
 from app.engine.templates import fmt_minutes, render
 from app.geo import angle_diff, bearing, haversine
 from app.models import Notification, Priority, Status, Trip, TripPlace, User
+from app.services import storyteller
 from app.text.amharic import normalize
 
 log = logging.getLogger(__name__)
@@ -191,6 +192,8 @@ def _rule_tour_place(trip: Trip, user: User, ctx: Ctx, sent: set[str]) -> OutMes
             "source": place.story_source,
             "source_url": place.story_url or "",
             "has_more": bool(place.story_long and place.story_long != place.story_short),
+            "demo_id": place.demo_id,
+            "then": storyteller.then_now(place.demo_id, user.language),
         },
         priority=Priority.NORMAL,
         key=f"place:{place.osm_id}",
@@ -198,6 +201,34 @@ def _rule_tour_place(trip: Trip, user: User, ctx: Ctx, sent: set[str]) -> OutMes
             *([Action(f"tour:more:{place.id}", render("btn_more", user.language))] if place.story_long else []),
             Action(f"tour:skip:{place.id}", render("btn_skip", user.language)),
         ],
+    )
+
+
+def _rule_etiquette(trip: Trip, user: User, ctx: Ctx, sent: set[str]) -> OutMessage | None:
+    """Tour mode: a cultural / etiquette tip near a church, mosque, market, restaurant
+    or café. Once per kind of place per trip."""
+    s = get_settings()
+    if trip.mode != "tour" or ctx.lat is None or trip.status not in (Status.ACTIVE, Status.APPROACHING):
+        return None
+    best: tuple[float, TripPlace] | None = None
+    for p in ctx.places:
+        if not p.tip or f"tip:{p.tip}" in sent:
+            continue
+        d = haversine(ctx.lat, ctx.lon, p.lat, p.lon)
+        if d <= s.tip_radius_m and (best is None or d < best[0]):
+            best = (d, p)
+    if best is None:
+        return None
+    place = best[1]
+    t = storyteller.tip(place.tip, user.language)
+    if t is None:
+        return None
+    return OutMessage(
+        type="etiquette_tip",
+        text=render("etiquette_tip", user.language, title=t["title"], text=t["text"]),
+        params={**t, "place": place.display_name(user.language)},
+        priority=Priority.NORMAL,
+        key=f"tip:{place.tip}",
     )
 
 
@@ -327,6 +358,7 @@ async def evaluate(session: AsyncSession, user: User, trip: Trip, ctx: Ctx) -> l
     last = recent[0] if recent else await _last_sent(session, trip)
     candidates = [
         _rule_tour_place(trip, user, ctx, sent),
+        _rule_etiquette(trip, user, ctx, sent),
         _rule_time_left(trip, user, ctx, sent),
         None if tour else _rule_new_place(trip, user, ctx, sent),
         _rule_new_street(trip, user, ctx, sent),

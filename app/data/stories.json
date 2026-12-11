@@ -5,8 +5,12 @@
       "id": "meskel_square",
       "name": "Meskel Square",
       "name_am": "መስቀል አደባባይ",
-      "aliases": ["መስቀል አደባባይ", "Meskel Adebabay"],
-      "lat": 9.010629, "lon": 38.761272,
+      "aliases": [
+        "መስቀል አደባባይ",
+        "Meskel Adebabay"
+      ],
+      "lat": 9.010629,
+      "lon": 38.761272,
       "short": {
         "en": "Meskel Square is the city's main square, where the Meskel festival is celebrated every September.",
         "am": "መስቀል አደባባይ የከተማዋ ዋና አደባባይ ነው፤ የመስቀል በዓል በየዓመቱ መስከረም ላይ እዚህ ይከበራል።"
@@ -19,8 +23,12 @@
       "id": "red_terror_museum",
       "name": "Red Terror Martyrs' Memorial Museum",
       "name_am": "የቀይ ሽብር ሰማዕታት መታሰቢያ ሙዚየም",
-      "aliases": ["Red Terror Museum", "የቀይ ሽብር ሰማዕታት መታሰቢያ ሙዚየም"],
-      "lat": 9.010194, "lon": 38.762973,
+      "aliases": [
+        "Red Terror Museum",
+        "የቀይ ሽብር ሰማዕታት መታሰቢያ ሙዚየም"
+      ],
+      "lat": 9.010194,
+      "lon": 38.762973,
       "short": {
         "en": "The Red Terror Martyrs' Memorial Museum remembers the people killed under the Derg military government in the late 1970s.",
         "am": "የቀይ ሽብር ሰማዕታት መታሰቢያ ሙዚየም በደርግ ዘመን የተገደሉትን ሰዎች ያስታውሳል።"
@@ -32,8 +40,12 @@
     {
       "id": "addis_stadium",
       "name": "Addis Ababa Stadium",
-      "aliases": ["Addis Ababa Stadium", "Ethiopia Stadium"],
-      "lat": 9.013331, "lon": 38.756432,
+      "aliases": [
+        "Addis Ababa Stadium",
+        "Ethiopia Stadium"
+      ],
+      "lat": 9.013331,
+      "lon": 38.756432,
       "short": {
         "en": "Addis Ababa Stadium is the city's historic football ground. Ethiopia won the Africa Cup of Nations here in 1962.",
         "am": "አዲስ አበባ ስታዲየም የከተማዋ ታሪካዊ የእግር ኳስ ሜዳ ነው። ኢትዮጵያ በ1962 እ.ኤ.አ. የአፍሪካ ዋንጫን እዚህ አሸንፋለች።"
@@ -45,8 +57,13 @@
     {
       "id": "lion_of_judah",
       "name": "Lion of Judah monument",
-      "aliases": ["The Lion of Judah of Menelik II", "Lion of Judah", "La Gare"],
-      "lat": 9.010876, "lon": 38.753138,
+      "aliases": [
+        "The Lion of Judah of Menelik II",
+        "Lion of Judah",
+        "La Gare"
+      ],
+      "lat": 9.010876,
+      "lon": 38.753138,
       "short": {
         "en": "This statue of the Lion of Judah, the emblem of Ethiopia's emperors, stands near La Gare, the city's old railway station.",
         "am": "ይህ የይሁዳ አንበሳ ሐውልት የኢትዮጵያ ነገሥታት ምልክት ሲሆን በቀድሞው የባቡር ጣቢያ (ላጋር) አጠገብ ይገኛል።"
@@ -59,8 +76,13 @@
       "id": "unity_park",
       "name": "Unity Park",
       "name_am": "አንድነት ፓርክ",
-      "aliases": ["Andenet Park", "Unity Park Entrance", "Andenet Park Megbiya"],
-      "lat": 9.022564, "lon": 38.76329,
+      "aliases": [
+        "Andenet Park",
+        "Unity Park Entrance",
+        "Andenet Park Megbiya"
+      ],
+      "lat": 9.022564,
+      "lon": 38.76329,
       "short": {
         "en": "Unity Park opened in 2019 in the grounds of the palace built by Emperor Menelik the Second.",
         "am": "አንድነት ፓርክ በ2019 እ.ኤ.አ. በዳግማዊ ምኒልክ ቤተ መንግሥት ግቢ ውስጥ ተከፈተ።"
@@ -73,22 +95,33 @@
       "id": "holy_trinity",
       "name": "Holy Trinity Cathedral",
       "name_am": "ቅድስት ሥላሴ ካቴድራል",
-      "aliases": ["Kidist Selassie", "Holy Trinity Cathedral", "ቅድስት ሥላሴ"],
-      "lat": 9.030802, "lon": 38.766491,
+      "aliases": [
+        "Kidist Selassie",
+        "Holy Trinity Cathedral",
+        "ቅድስት ሥላሴ"
+      ],
+      "lat": 9.030802,
+      "lon": 38.766491,
       "short": {
         "en": "Holy Trinity Cathedral was built to celebrate the end of the Italian occupation. Emperor Haile Selassie is buried here.",
         "am": "ቅድስት ሥላሴ ካቴድራል የጣሊያን ወረራ ማብቃቱን ለማሰብ ተሠራ። ቀዳማዊ ኃይለ ሥላሴ እዚህ ተቀብረዋል።"
       },
       "long": {
         "en": "Holy Trinity Cathedral was built in the 1940s to celebrate the end of the Italian occupation. Emperor Haile Selassie and Empress Menen are buried inside. In the churchyard lie many Ethiopians who fought the occupation, and the British campaigner Sylvia Pankhurst, a lifelong supporter of Ethiopia."
-      }
+      },
+      "tip": "church"
     },
     {
       "id": "arat_kilo",
       "name": "Arat Kilo",
       "name_am": "አራት ኪሎ",
-      "aliases": ["አራት ኪሎ", "Miyazia 27 Square", "Arat Kilo"],
-      "lat": 9.032948, "lon": 38.763382,
+      "aliases": [
+        "አራት ኪሎ",
+        "Miyazia 27 Square",
+        "Arat Kilo"
+      ],
+      "lat": 9.032948,
+      "lon": 38.763382,
       "short": {
         "en": "Arat Kilo means four kilo. The tall monument in the square celebrates the liberation of Ethiopia in 1941.",
         "am": "አራት ኪሎ ላይ ያለው ሐውልት በ1933 ዓ.ም. የኢትዮጵያን ነፃነት መመለስ ያስታውሳል።"
@@ -100,8 +133,12 @@
     {
       "id": "taitu_hotel",
       "name": "Taitu Hotel",
-      "aliases": ["Taitu Hotel", "Itege Taitu Hotel"],
-      "lat": 9.030964, "lon": 38.754409,
+      "aliases": [
+        "Taitu Hotel",
+        "Itege Taitu Hotel"
+      ],
+      "lat": 9.030964,
+      "lon": 38.754409,
       "short": {
         "en": "The Taitu Hotel was Ethiopia's first hotel, founded by Empress Taytu, the wife of Menelik the Second.",
         "am": "ጣይቱ ሆቴል በእቴጌ ጣይቱ የተመሠረተ የኢትዮጵያ የመጀመሪያው ሆቴል ነው።"
@@ -114,36 +151,94 @@
       "id": "piazza",
       "name": "Piazza",
       "name_am": "ፒያሳ",
-      "aliases": ["Piassa", "Piassa (piazza)", "ፒያሳ", "ፒያሳ አካባቢ"],
-      "lat": 9.033698, "lon": 38.754754,
+      "aliases": [
+        "Piassa",
+        "Piassa (piazza)",
+        "ፒያሳ",
+        "ፒያሳ አካባቢ"
+      ],
+      "lat": 9.033698,
+      "lon": 38.754754,
       "short": {
         "en": "Piazza is one of the oldest parts of the city, known for its jewellery shops, cafés and Italian-era buildings.",
         "am": "ፒያሳ ከከተማዋ ጥንታዊ ሰፈሮች አንዱ ሲሆን በወርቅ ቤቶቹና ካፌዎቹ ይታወቃል።"
       },
       "long": {
         "en": "Piazza is one of the oldest parts of the city, known for its jewellery shops, cafés and Italian-era buildings. Its name comes from the Italian word for a town square, from the years of the Italian occupation in the late 1930s. Before that, it was already the main market and business area near the palace."
-      }
+      },
+      "then": {
+        "year": 1960,
+        "text": {
+          "en": "Piazza in 1960. Many of the arcaded buildings you see here were put up in the late 1930s and still line the streets today.",
+          "am": "ፒያሳ በ1960 እ.ኤ.አ.። እዚህ የሚታዩት ብዙዎቹ ሕንጻዎች በ1930ዎቹ መጨረሻ የተሠሩ ሲሆን ዛሬም ቆመዋል።"
+        },
+        "then": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Piazza_1960.jpg/1280px-Piazza_1960.jpg",
+          "author": "Bair175",
+          "license": "CC BY-SA 4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Piazza_1960.jpg"
+        },
+        "now": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Street_Scene_-_Piazza_District_-_Addis_Ababa_-_Ethiopia_%288659539441%29.jpg/1280px-Street_Scene_-_Piazza_District_-_Addis_Ababa_-_Ethiopia_%288659539441%29.jpg",
+          "author": "Adam Jones from Kelowna, BC, Canada",
+          "license": "CC BY-SA 2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Street_Scene_-_Piazza_District_-_Addis_Ababa_-_Ethiopia_(8659539441).jpg"
+        },
+        "review": "confirm photos before demo"
+      },
+      "tip": "coffee"
     },
     {
       "id": "menelik_statue",
       "name": "Statue of Menelik II",
       "name_am": "የዳግማዊ ምኒልክ ሐውልት",
-      "aliases": ["ዳግማዊ ምኒሊክ", "Statue of Menelik II", "Menelik Square"],
-      "lat": 9.035836, "lon": 38.752412,
+      "aliases": [
+        "ዳግማዊ ምኒሊክ",
+        "Statue of Menelik II",
+        "Menelik Square"
+      ],
+      "lat": 9.035836,
+      "lon": 38.752412,
       "short": {
         "en": "This statue honours Emperor Menelik the Second, who founded Addis Ababa and led Ethiopia to victory at Adwa in 1896.",
         "am": "ይህ ሐውልት አዲስ አበባን የመሠረቱትንና በ1888 ዓ.ም. አድዋ ላይ ድል ያደረጉትን ዳግማዊ ምኒልክን ያከብራል።"
       },
       "long": {
         "en": "This statue honours Emperor Menelik the Second, who founded Addis Ababa with Empress Taytu in 1886 and led Ethiopia to victory over Italy at the Battle of Adwa in 1896. Every year on Adwa Victory Day, the second of March, crowds gather around this statue."
+      },
+      "then": {
+        "year": 1934,
+        "text": {
+          "en": "The statue of Emperor Menelik II in 1934, photographed by the Swiss pilot Walter Mittelholzer, two years before the Italian occupation.",
+          "am": "የዳግማዊ ምኒልክ ሐውልት በ1934 እ.ኤ.አ.፤ ስዊዘርላንዳዊው አብራሪ ዋልተር ሚትልሆልዘር ያነሳው ፎቶ፤ ከጣሊያን ወረራ ሁለት ዓመት በፊት።"
+        },
+        "then": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/ETH-BIB-Vergoldete_Reiterstatue_Kaiser_Menelik_I._in_Addis_Abeba-Abessinienflug_1934-LBS_MH02-22-0417.tif/lossy-page1-1280px-ETH-BIB-Vergoldete_Reiterstatue_Kaiser_Menelik_I._in_Addis_Abeba-Abessinienflug_1934-LBS_MH02-22-0417.tif.jpg",
+          "author": "Walter Mittelholzer",
+          "license": "Public domain",
+          "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Vergoldete_Reiterstatue_Kaiser_Menelik_I._in_Addis_Abeba-Abessinienflug_1934-LBS_MH02-22-0417.tif"
+        },
+        "now": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Menelik_II_Statue_front.jpg",
+          "author": "Sam Effron",
+          "license": "CC BY-SA 2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Menelik_II_Statue_front.jpg"
+        },
+        "review": "confirm photos before demo"
       }
     },
     {
       "id": "st_george",
       "name": "St. George's Cathedral",
       "name_am": "ቅዱስ ጊዮርጊስ ካቴድራል",
-      "aliases": ["Giorgis", "Kidus Giorgis", "St George Cathedral", "ቅዱስ ጊዮርጊስ"],
-      "lat": 9.0373, "lon": 38.7509,
+      "aliases": [
+        "Giorgis",
+        "Kidus Giorgis",
+        "St George Cathedral",
+        "ቅዱስ ጊዮርጊስ"
+      ],
+      "lat": 9.0373,
+      "lon": 38.7509,
       "_coords": "approx, verify on the map",
       "short": {
         "en": "St. George's Cathedral was built after the victory at Adwa. Emperor Haile Selassie was crowned here in 1930.",
@@ -151,14 +246,39 @@
       },
       "long": {
         "en": "St. George's Cathedral was built by Emperor Menelik the Second after the victory at Adwa, and is named after Saint George, whose icon was carried into the battle. Empress Zewditu and Emperor Haile Selassie were both crowned here. The church is octagonal, and a small museum in the grounds shows crowns, robes and manuscripts."
-      }
+      },
+      "then": {
+        "year": 1934,
+        "text": {
+          "en": "St. George's Cathedral in 1934, photographed by the Swiss pilot Walter Mittelholzer. During the Italian occupation that followed, the church was damaged by fire and later restored.",
+          "am": "የቅዱስ ጊዮርጊስ ካቴድራል በ1934 እ.ኤ.አ.፤ ዋልተር ሚትልሆልዘር ያነሳው ፎቶ። በተከተለው የጣሊያን ወረራ ወቅት ቤተ ክርስቲያኑ በእሳት ተጎድቶ በኋላ ታድሷል።"
+        },
+        "then": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/ETH-BIB-Georgiskirche_in_Addis_Abeba-Abessinienflug_1934-LBS_MH02-22-0457.tif/lossy-page1-1280px-ETH-BIB-Georgiskirche_in_Addis_Abeba-Abessinienflug_1934-LBS_MH02-22-0457.tif.jpg",
+          "author": "Walter Mittelholzer",
+          "license": "Public domain",
+          "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Georgiskirche_in_Addis_Abeba-Abessinienflug_1934-LBS_MH02-22-0457.tif"
+        },
+        "now": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/St._George%27s_Church_-_Piazza_District_-_Addis_Ababa_-_Ethiopia_%288660640758%29.jpg/1280px-St._George%27s_Church_-_Piazza_District_-_Addis_Ababa_-_Ethiopia_%288660640758%29.jpg",
+          "author": "Adam Jones from Kelowna, BC, Canada",
+          "license": "CC BY-SA 2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:St._George%27s_Church_-_Piazza_District_-_Addis_Ababa_-_Ethiopia_(8660640758).jpg"
+        },
+        "review": "confirm photos before demo"
+      },
+      "tip": "church"
     },
     {
       "id": "city_hall",
       "name": "Addis Ababa City Hall",
       "name_am": "የአዲስ አበባ ከተማ አስተዳደር",
-      "aliases": ["Addis Ababa City Hall", "Addis Ababa City Administrative Council Office"],
-      "lat": 9.035016, "lon": 38.750951,
+      "aliases": [
+        "Addis Ababa City Hall",
+        "Addis Ababa City Administrative Council Office"
+      ],
+      "lat": 9.035016,
+      "lon": 38.750951,
       "short": {
         "en": "Addis Ababa City Hall, with its clock tower, looks down Churchill Avenue, one of the city's main streets.",
         "am": "የአዲስ አበባ ከተማ አዳራሽ ከሰዓት ማማው ጋር ቸርችል ጎዳናን ቁልቁል ያያል።"
@@ -171,8 +291,12 @@
       "id": "national_museum",
       "name": "National Museum of Ethiopia",
       "name_am": "የኢትዮጵያ ብሔራዊ ሙዚየም",
-      "aliases": ["National Museum", "የኢትዮጵያ ብሔራዊ ሙዚየም"],
-      "lat": 9.03802, "lon": 38.761857,
+      "aliases": [
+        "National Museum",
+        "የኢትዮጵያ ብሔራዊ ሙዚየም"
+      ],
+      "lat": 9.03802,
+      "lon": 38.761857,
       "short": {
         "en": "The National Museum is home to Lucy, or Dinkinesh, a 3.2 million year old skeleton of an early human ancestor.",
         "am": "ብሔራዊ ሙዚየሙ የ3.2 ሚሊዮን ዓመት ዕድሜ ያላት የድንቅነሽ (ሉሲ) አጽም መኖሪያ ነው።"
@@ -185,22 +309,53 @@
       "id": "yekatit_12",
       "name": "Yekatit 12 Monument",
       "name_am": "የየካቲት 12 መታሰቢያ ሐውልት",
-      "aliases": ["Yekatit 12 monument", "የካቲት 12 መታሰቢያ ሐውልት", "Sidist Kilo monument"],
-      "lat": 9.043839, "lon": 38.761227,
+      "aliases": [
+        "Yekatit 12 monument",
+        "የካቲት 12 መታሰቢያ ሐውልት",
+        "Sidist Kilo monument"
+      ],
+      "lat": 9.043839,
+      "lon": 38.761227,
       "short": {
         "en": "The Yekatit 12 Monument remembers the thousands of people killed in the city in February 1937, during the Italian occupation.",
         "am": "የየካቲት 12 መታሰቢያ ሐውልት በ1929 ዓ.ም. በጣሊያን ወረራ ወቅት የተገደሉትን በሺዎች የሚቆጠሩ ሰዎች ያስታውሳል።"
       },
       "long": {
         "en": "The Yekatit 12 Monument remembers the thousands of people killed in the city in February 1937, during the Italian occupation. The killings followed an attempt on the life of the Italian viceroy, Rodolfo Graziani. Yekatit 12 is the date in the Ethiopian calendar, and it is still a day of remembrance."
+      },
+      "then": {
+        "year": 1960,
+        "text": {
+          "en": "The Yekatit 12 monument at Sidist Kilo in 1960, five years after it was put up in 1955.",
+          "am": "በስድስት ኪሎ የሚገኘው የየካቲት 12 ሐውልት በ1960 እ.ኤ.አ.፤ በ1955 ከተተከለ ከአምስት ዓመት በኋላ።"
+        },
+        "then": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Siddist_kilo%2C_built_1955%2C_picture_taken_1960.jpg/1280px-Siddist_kilo%2C_built_1955%2C_picture_taken_1960.jpg",
+          "author": "Bair175",
+          "license": "CC BY-SA 4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Siddist_kilo,_built_1955,_picture_taken_1960.jpg"
+        },
+        "now": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Yekatit_12_Monument_Addis_Ababa.jpg/1280px-Yekatit_12_Monument_Addis_Ababa.jpg",
+          "author": "Radosław Botev",
+          "license": "CC BY 3.0 pl",
+          "page": "https://commons.wikimedia.org/wiki/File:Yekatit_12_Monument_Addis_Ababa.jpg"
+        },
+        "review": "confirm photos before demo"
       }
     },
     {
       "id": "aau_sidist_kilo",
       "name": "Addis Ababa University, Sidist Kilo",
       "name_am": "አዲስ አበባ ዩኒቨርሲቲ ስድስት ኪሎ",
-      "aliases": ["Sidist Kilo", "ስድስት ኪሎ", "Addis Ababa University", "Institute of Ethiopian Studies"],
-      "lat": 9.047562, "lon": 38.760676,
+      "aliases": [
+        "Sidist Kilo",
+        "ስድስት ኪሎ",
+        "Addis Ababa University",
+        "Institute of Ethiopian Studies"
+      ],
+      "lat": 9.047562,
+      "lon": 38.760676,
       "short": {
         "en": "This is the main campus of Addis Ababa University. Its Ethnological Museum is in Emperor Haile Selassie's former palace.",
         "am": "ይህ የአዲስ አበባ ዩኒቨርሲቲ ዋና ግቢ ነው። የሥነ ብሔረሰብ ሙዚየሙ በቀድሞው የኃይለ ሥላሴ ቤተ መንግሥት ውስጥ ነው።"
@@ -213,8 +368,13 @@
       "id": "merkato",
       "name": "Merkato",
       "name_am": "መርካቶ",
-      "aliases": ["Mercato", "Addis Merkato", "መርካቶ"],
-      "lat": 9.0316, "lon": 38.7395,
+      "aliases": [
+        "Mercato",
+        "Addis Merkato",
+        "መርካቶ"
+      ],
+      "lat": 9.0316,
+      "lon": 38.7395,
       "_coords": "approx, verify on the map",
       "short": {
         "en": "Merkato is one of the largest open-air markets in Africa, with thousands of shops and stalls.",
@@ -222,7 +382,8 @@
       },
       "long": {
         "en": "Merkato is one of the largest open-air markets in Africa, with thousands of shops and stalls. Each area sells something different: spices, coffee, cloth, livestock, electronics, and even recycled metal and plastic made into new goods. Its name comes from the Italian word for market."
-      }
+      },
+      "tip": "market"
     }
   ]
 }

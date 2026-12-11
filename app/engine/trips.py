@@ -165,6 +165,9 @@ async def _prefetch_stories(trip: Trip, user: User, places: list[TripPlace]) -> 
         story = await storyteller.story_for(p.name, p.lat, p.lon, user.language, p.wikipedia, p.wikidata)
         if story:
             p.story_short, p.story_long, p.story_source, p.story_url = story.short, story.long, story.source, story.url
+            p.demo_id = story.demo_id
+            if story.demo_id and (d := storyteller.demo_by_id(story.demo_id)) and d.get("tip"):
+                p.tip = d["tip"]
 
     try:
         await asyncio.wait_for(asyncio.gather(*(one(p) for p in todo), return_exceptions=True), timeout=15)
@@ -218,7 +221,9 @@ async def route_trip(session: AsyncSession, trip: Trip, user: User, lat: float, 
     places: list[overpass.OsmPlace] = []
     if tour:
         places = [
-            overpass.OsmPlace(f"tour:{p['id']}", p["name"], p.get("name_am"), p["name"], "landmark", p["lat"], p["lon"])
+            overpass.OsmPlace(
+                f"tour:{p['id']}", p["name"], p.get("name_am"), p["name"], "landmark", p["lat"], p["lon"], tip=p.get("tip")
+            )
             for p in tour_stops
         ]
     elif route.provider == "demo" and demo is not None:
@@ -247,6 +252,7 @@ async def route_trip(session: AsyncSession, trip: Trip, user: User, lat: float, 
                 along_route_m=proj.along_m if proj else None,
                 wikipedia=p.wikipedia,
                 wikidata=p.wikidata,
+                tip=p.tip,
             )
         )
     session.add_all(rows)

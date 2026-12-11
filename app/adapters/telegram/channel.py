@@ -9,6 +9,7 @@ from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup
 
 from app.adapters.base import OutMessage
+from app.engine.templates import render
 from app.models import Trip, User
 from app.services import tts
 
@@ -48,9 +49,21 @@ class TelegramChannel:
         )
         if msg.location:
             await self.bot.send_location(chat, *msg.location, disable_notification=True)
-        if user.voice_on and msg.voice:
-            return await self.send_voice(user, msg.text, silent=msg.silent)
-        return False
+        voiced = await self.send_voice(user, msg.text, silent=msg.silent) if user.voice_on and msg.voice else False
+        if (then := msg.params.get("then")) and isinstance(then, dict):
+            await self.send_then(user, then)
+        return voiced
+
+    async def send_then(self, user: User, then: dict) -> None:
+        """Then-vs-Now: the historical photo, with its caption and credit."""
+        lang = user.language
+        caption = render("then_caption", lang, year=then["year"], text=then["text"])
+        old = then["then"]
+        caption += "\n" + render("photo_credit", lang, author=old.get("author") or "?", license=old.get("license") or "")
+        try:
+            await self.bot.send_photo(user.telegram_chat_id, old["url"], caption=caption[:1024], parse_mode=None, disable_notification=True)
+        except Exception as e:  # a photo is a bonus; never break a trip over it
+            log.warning("then photo failed: %s", e)
 
     async def send_voice(self, user: User, text: str, silent: bool = False) -> bool:
         path = await tts.synthesize(speakable(text), user.language)

@@ -342,6 +342,22 @@ async def btn_what(message: Message, state: FSMContext) -> None:
     await voice_reply(user, r.text)
 
 
+@router.message(Command("share"))
+async def cmd_share(message: Message) -> None:
+    """Group / ride-share sync: a link friends open to follow this trip in their own language."""
+    from app.engine import share
+
+    async with session_scope() as session:
+        user = await load_user(session, message)
+        trip = await engine.open_trip(session, user.id)
+        if trip is None:
+            await message.answer(render("share_no_trip", user.language))
+            return
+        sh = await share.share_trip(session, trip)
+        text = render("share_link", user.language, url=share.share_url(sh.code), code=sh.code)
+    await message.answer(text, parse_mode=None)
+
+
 @router.message(Command("tours"))
 async def cmd_tours(message: Message) -> None:
     async with session_scope() as session:
@@ -452,6 +468,7 @@ async def setup_commands(bot: Bot) -> None:
         commands = [
             BotCommand(command="trip", description=render("cmd_trip", lang)),
             BotCommand(command="tours", description=render("cmd_tours", lang)),
+            BotCommand(command="share", description=render("cmd_share", lang)),
             BotCommand(command="settings", description=render("cmd_settings", lang)),
             BotCommand(command="help", description=render("cmd_help", lang)),
             BotCommand(command="start", description=render("cmd_start", lang)),

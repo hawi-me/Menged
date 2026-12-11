@@ -280,6 +280,16 @@ TEXTS: dict[str, dict[str, str]] = {
         "am": "🏛 {title}፦ {stops} ቦታዎች፣ በግምት {km} ኪ.ሜ። ወደ {first} ይሂዱ። በእያንዳንዱ ቦታ ታሪክ እነግርዎታለሁ።",
     },
     "cmd_tours": {"en": "Guided walking tours", "am": "የእግር ጉብኝቶች"},
+    # --- Then-vs-Now, tips, sharing -------------------------------------------
+    "then_caption": {"en": "🕰 Then ({year}): {text}", "am": "🕰 ያኔ ({year})፦ {text}"},
+    "photo_credit": {"en": "Photo: {author}, {license} (Wikimedia Commons)", "am": "ፎቶ፦ {author}፣ {license} (ዊኪሚዲያ ኮመንስ)"},
+    "etiquette_tip": {"en": "💡 Local tip: {title}. {text}", "am": "💡 የአካባቢ ምክር፦ {title}። {text}"},
+    "share_link": {
+        "en": "👥 Friends can follow this trip live, in their own language:\n{url}\nCode: {code} (valid 12 hours)",
+        "am": "👥 ጓደኞችዎ ይህን ጉዞ በራሳቸው ቋንቋ በቀጥታ መከታተል ይችላሉ፦\n{url}\nኮድ፦ {code} (ለ12 ሰዓት)",
+    },
+    "share_no_trip": {"en": "Start a trip first, then share it with /share.", "am": "መጀመሪያ ጉዞ ይጀምሩ፣ ከዚያ በ /share ያጋሩ።"},
+    "cmd_share": {"en": "Let friends follow your trip", "am": "ጓደኞች ጉዞዎን እንዲከታተሉ"},
     # --- Bot command descriptions ---------------------------------------
     "cmd_start": {"en": "Start / choose language", "am": "ጀምር / ቋንቋ ምረጥ"},
     "cmd_trip": {"en": "Start a new trip", "am": "አዲስ ጉዞ ጀምር"},

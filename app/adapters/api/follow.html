@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menged · Follow a trip</title>
+<style>
+  :root { --bg:#0f1720; --card:#18222e; --ink:#eef3f7; --muted:#93a4b5; --accent:#2bb673; --amber:#f2b441; --line:#263445; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans Ethiopic",sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; background:linear-gradient(135deg,#145c3c,#0f1720); padding:18px 16px 14px; z-index:2; }
+  h1 { margin:0; font-size:20px; }
+  .sub { color:#cfe5da; font-size:14px; margin-top:2px; }
+  .bar { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  button { font:inherit; border:1px solid #ffffff33; background:#ffffff14; color:var(--ink); padding:6px 12px; border-radius:999px; cursor:pointer; }
+  button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#06200f; font-weight:600; }
+  main { max-width:640px; margin:0 auto; padding:12px 12px 48px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin:10px 0; animation:in .35s ease; }
+  .card.story { border-left:4px solid var(--accent); }
+  .card.tip { border-left:4px solid var(--amber); background:#2a2416; }
+  .card.high { border-left:4px solid #e5534b; }
+  .time { color:var(--muted); font-size:12px; margin-bottom:4px; }
+  .text { white-space:pre-line; }
+  .tn { position:relative; margin-top:10px; border-radius:12px; overflow:hidden; aspect-ratio:4/3; background:#000; }
+  .tn img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .tn .old { filter:sepia(.35); }
+  .tn input { position:absolute; left:0; right:0; bottom:8px; width:calc(100% - 24px); margin:0 12px; }
+  .chip { position:absolute; top:8px; padding:2px 8px; border-radius:999px; background:#000a; font-size:12px; }
+  .credit { color:var(--muted); font-size:12px; margin-top:6px; }
+  .credit a { color:var(--muted); }
+  .empty, .err { color:var(--muted); text-align:center; padding:40px 12px; }
+  @keyframes in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Following a trip…</h1>
+  <div class="sub" id="sub"></div>
+  <div class="bar">
+    <button data-lang="en" aria-pressed="true">English</button>
+    <button data-lang="am" aria-pressed="false">አማርኛ</button>
+    <button id="voice" aria-pressed="false">🔈 Read aloud</button>
+  </div>
+</header>
+<main id="feed"><div class="empty">Loading…</div></main>
+<script>
+const CODE = "__CODE__";
+const T = {
+  en: { following:"Following a trip", tour:"Following a walking tour", to:"To", left:"min left", ended:"This trip has ended.", none:"Waiting for the first update…", gone:"This link has expired or does not exist.", voice:"🔈 Read aloud", voiceOn:"🔊 Reading aloud", then:"Then", now:"Now", photo:"Photo" },
+  am: { following:"ጉዞ በመከታተል ላይ", tour:"የእግር ጉብኝት በመከታተል ላይ", to:"ወደ", left:"ደቂቃ ቀረ", ended:"ይህ ጉዞ አብቅቷል።", none:"የመጀመሪያውን መረጃ በመጠበቅ ላይ…", gone:"ይህ ሊንክ ጊዜው አልፏል ወይም የለም።", voice:"🔈 በድምፅ አንብብ", voiceOn:"🔊 በድምፅ እያነበበ", then:"ያኔ", now:"አሁን", photo:"ፎቶ" },
+};
+let lang = (navigator.language || "en").startsWith("am") ? "am" : "en";
+let since = 0, voice = false, timer = null, loaded = false;
+const feed = document.getElementById("feed");
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function credit(p) {
+  const d = el("span"); const a = el("a", null, p.author || "Wikimedia Commons");
+  a.href = p.page; a.target = "_blank"; a.rel = "noopener";
+  d.append(a, document.createTextNode(" · " + (p.license || "") + " · Wikimedia Commons")); return d;
+}
+
+function thenNow(t) {
+  const box = el("div", "tn");
+  const now = el("img"); now.src = t.now.url; now.alt = T[lang].now; now.loading = "lazy";
+  const old = el("img", "old"); old.src = t.then.url; old.alt = T[lang].then + " " + t.year; old.loading = "lazy";
+  const slider = el("input"); slider.type = "range"; slider.min = 0; slider.max = 100; slider.value = 50;
+  slider.setAttribute("aria-label", T[lang].then + " / " + T[lang].now);
+  const clip = () => { old.style.clipPath = `inset(0 ${100 - slider.value}% 0 0)`; };
+  slider.oninput = clip; clip();
+  const c1 = el("span", "chip", T[lang].then + " · " + t.year); c1.style.left = "8px";
+  const c2 = el("span", "chip", T[lang].now); c2.style.right = "8px";
+  box.append(now, old, c1, c2, slider);
+  const wrap = el("div"); wrap.append(box, el("div", "text", "🕰 " + t.text));
+  const cr = el("div", "credit"); cr.append(T[lang].then + ": ", credit(t.then), el("br"), T[lang].now + ": ", credit(t.now));
+  wrap.append(cr); return wrap;
+}
+
+function card(m) {
+  const kind = m.type.startsWith("tour_story") ? "story" : m.type === "etiquette_tip" ? "tip" : m.priority === "high" ? "high" : "";
+  const c = el("div", "card " + kind);
+  c.append(el("div", "time", new Date(m.sent_at).toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" })));
+  c.append(el("div", "text", m.text));
+  if (m.params && m.params.then) c.append(thenNow(m.params.then));
+  return c;
+}
+
+function speak(text) {
+  if (!voice || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, ""));
+  u.lang = lang === "am" ? "am-ET" : "en-US"; speechSynthesis.speak(u);
+}
+
+async function poll() {
+  try {
+    const r = await fetch(`/v1/shared/${CODE}?lang=${lang}&since=${since}`);
+    if (r.status === 404) { feed.replaceChildren(el("div", "err", T[lang].gone)); return; }
+    const d = await r.json();
+    document.getElementById("title").textContent = d.tour_title ? `${T[lang].tour}: ${d.tour_title}` : T[lang].following;
+    const mins = d.time_left_s != null ? ` · ${Math.max(1, Math.round(d.time_left_s / 60))} ${T[lang].left}` : "";
+    document.getElementById("sub").textContent = d.ended ? T[lang].ended : `${T[lang].to} ${d.dest_name}${mins}`;
+    if (since === 0) feed.replaceChildren();
+    for (const m of d.messages) { feed.prepend(card(m)); since = Math.max(since, m.id); if (loaded) speak(m.text); }
+    loaded = true;
+    if (!feed.children.length) feed.append(el("div", "empty", T[lang].none));
+    if (d.ended) return;
+  } catch (e) { /* offline: try again */ }
+  timer = setTimeout(poll, 4000);
+}
+
+function restart() { clearTimeout(timer); since = 0; loaded = false; feed.replaceChildren(el("div", "empty", "…")); poll(); }
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
+  lang = b.dataset.lang; document.documentElement.lang = lang;
+  document.querySelectorAll("[data-lang]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.getElementById("voice").textContent = voice ? T[lang].voiceOn : T[lang].voice; restart();
+});
+document.getElementById("voice").onclick = (e) => {
+  voice = !voice; e.target.setAttribute("aria-pressed", voice); e.target.textContent = voice ? T[lang].voiceOn : T[lang].voice;
+};
+document.querySelector(`[data-lang="${lang}"]`).click();
+</script>
+</body>
+</html>

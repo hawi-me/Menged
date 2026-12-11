@@ -7,6 +7,7 @@ from fastapi import FastAPI
 
 from app.adapters import base as channels
 from app.adapters.api.routes import AppChannel
+from app.adapters.api.routes import public_router
 from app.adapters.api.routes import router as api_router
 from app.config import get_settings
 from app.db import get_engine, init_engine
@@ -59,6 +60,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Menged backend", version="1.0", lifespan=lifespan)
 app.include_router(api_router)
+app.include_router(public_router)
 
 if get_settings().enable_bot:
     from app.adapters.telegram.bot import webhook_router

@@ -75,6 +75,8 @@ class Settings(BaseSettings):
     # --- Tour mode -------------------------------------------------------------
     tour_radius_m: float = 120.0  # announce a story when this close
     what_radius_m: float = 150.0  # "What is this?" search radius
+    tip_radius_m: float = 150.0  # etiquette tips (tour mode)
+    share_hours: int = 12  # how long a shared-trip link works
     what_cone_deg: float = 35.0  # half-angle of the cone in front of the phone
     tour_walk_mps: float = 1.3  # ready-made tours are walks
     # Claude only shortens/translates Wikipedia text. Without a key we fall back

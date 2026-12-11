@@ -1,0 +1,45 @@
+{
+  "_note": "Cultural and etiquette tips, keyed by context. Written by hand; general, widely documented customs only. REVIEW before a demo; Amharic is a first draft.",
+  "tips": {
+    "church": {
+      "icon": "church",
+      "title": {"en": "Visiting a church", "am": "ቤተ ክርስቲያን ሲጎበኙ"},
+      "text": {
+        "en": "Before entering an Orthodox church, take off your shoes. Cover your shoulders and knees; women usually cover their hair with a scarf. Keep your voice low, and ask before taking photos of people praying.",
+        "am": "ወደ ኦርቶዶክስ ቤተ ክርስቲያን ከመግባትዎ በፊት ጫማዎን ያውልቁ። ትከሻና ጉልበትዎን ይሸፍኑ፤ ሴቶች ብዙውን ጊዜ ፀጉራቸውን በነጠላ ይሸፍናሉ። ድምፅዎን ዝቅ ያድርጉ፤ የሚጸልዩ ሰዎችን ፎቶ ከማንሳትዎ በፊት ይጠይቁ።"
+      }
+    },
+    "mosque": {
+      "icon": "mosque",
+      "title": {"en": "Visiting a mosque", "am": "መስጊድ ሲጎበኙ"},
+      "text": {
+        "en": "Take off your shoes before going in, and dress modestly with arms and legs covered; women cover their hair. Avoid visiting during prayer times unless you are there to pray.",
+        "am": "ከመግባትዎ በፊት ጫማዎን ያውልቁ፤ እጅና እግርዎን የሚሸፍን ልብስ ይልበሱ፤ ሴቶች ፀጉራቸውን ይሸፍናሉ። ለመስገድ ካልሆነ በስግደት ሰዓት ከመጎብኘት ይቆጠቡ።"
+      }
+    },
+    "restaurant": {
+      "icon": "restaurant",
+      "title": {"en": "Eating out", "am": "ምግብ ቤት ውስጥ"},
+      "text": {
+        "en": "Injera is shared from one plate and eaten with the right hand. A friend may feed you a bite by hand. This is called gursha and is a sign of friendship. Wash your hands before eating. Leaving a tip of around 10 percent is common.",
+        "am": "እንጀራ ከአንድ ገበታ በቀኝ እጅ ይበላል። ወዳጅ በእጁ ጉርሻ ሊያጎርስዎ ይችላል፤ የፍቅር ምልክት ነው። ከመብላትዎ በፊት እጅዎን ይታጠቡ። 10 በመቶ ገደማ ጉርሻ (ቲፕ) መተው የተለመደ ነው።"
+      }
+    },
+    "coffee": {
+      "icon": "coffee",
+      "title": {"en": "The coffee ceremony", "am": "የቡና ሥነ ሥርዓት"},
+      "text": {
+        "en": "If you are invited to a buna (coffee) ceremony, the beans are roasted, ground and brewed in front of you. It takes about half an hour, and there are usually three rounds. Staying for all three is polite.",
+        "am": "ለቡና ከተጋበዙ ቡናው ፊትዎ ይቆላል፣ ይወቀጣል፣ ይፈላል። ግማሽ ሰዓት ገደማ ይወስዳል፤ ብዙውን ጊዜ ሦስት ዙር (አቦል፣ ቶና፣ በረካ) አለው። ሦስቱንም መቆየት ጨዋነት ነው።"
+      }
+    },
+    "market": {
+      "icon": "market",
+      "title": {"en": "At the market", "am": "ገበያ ውስጥ"},
+      "text": {
+        "en": "Bargaining is normal, so start lower and agree on a price with a smile. Busy markets attract pickpockets: keep your phone and wallet in a front pocket.",
+        "am": "መከራከር የተለመደ ነው፤ ዝቅ ብለው ይጀምሩ፣ በፈገግታ ዋጋ ይስማሙ። በተጨናነቀ ገበያ ኪስ አውላቂዎች አሉ፤ ስልክና ቦርሳዎን ፊት ኪስ ያድርጉ።"
+      }
+    }
+  }
+}

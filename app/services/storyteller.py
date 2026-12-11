@@ -51,6 +51,28 @@ def tours() -> list[dict]:
     return json.loads((DATA / "tours.json").read_text(encoding="utf-8"))["tours"]
 
 
+@lru_cache
+def _tips() -> dict:
+    return json.loads((DATA / "tips.json").read_text(encoding="utf-8"))["tips"]
+
+
+def tip(context: str | None, lang: str) -> dict | None:
+    """Etiquette tip for a context (church, mosque, market, restaurant, coffee)."""
+    t = _tips().get(context or "")
+    if t is None:
+        return None
+    return {"context": context, "icon": t["icon"], "title": _text(t["title"], lang), "text": _text(t["text"], lang)}
+
+
+def then_now(demo_id: str | None, lang: str) -> dict | None:
+    """Then-vs-Now for a hand-written place: year, caption, old and new photo (with credit)."""
+    p = demo_by_id(demo_id) if demo_id else None
+    t = p.get("then") if p else None
+    if not t:
+        return None
+    return {"year": t["year"], "text": _text(t["text"], lang), "then": t["then"], "now": t["now"]}
+
+
 def demo_by_id(pid: str) -> dict | None:
     return next((p for p in demo_places() if p["id"] == pid), None)
 

@@ -176,6 +176,8 @@ class TripPlace(TimestampMixin, Base):
     story_long: Mapped[str | None] = mapped_column(Text, nullable=True)
     story_source: Mapped[str | None] = mapped_column(String(16), nullable=True)  # menged | wikipedia
     story_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    demo_id: Mapped[str | None] = mapped_column(String(64), nullable=True)  # hand-written story id
+    tip: Mapped[str | None] = mapped_column(String(16), nullable=True)  # etiquette-tip context
 
     FOOD_KINDS = ("restaurant", "cafe", "fast_food")
 
@@ -207,3 +209,13 @@ class Notification(TimestampMixin, Base):
     params: Mapped[dict] = mapped_column(JSON, default=dict)
     sent_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
     voice_sent: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class TripShare(TimestampMixin, Base):
+    """A read-only link to follow someone's trip live (group / ride-share sync)."""
+
+    __tablename__ = "trip_shares"
+
+    code: Mapped[str] = mapped_column(String(16), unique=True, index=True)
+    trip_id: Mapped[int] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"))
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())

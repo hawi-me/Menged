@@ -41,6 +41,15 @@ class OsmPlace:
     lon: float
     wikipedia: str | None = None  # OSM "wikipedia" tag, e.g. "en:Meskel Square"
     wikidata: str | None = None
+    tip: str | None = None  # etiquette-tip context: church | mosque | market | restaurant | coffee
+
+
+def _tip(tags: dict) -> str | None:
+    amenity = tags.get("amenity")
+    if amenity == "place_of_worship":
+        religion = tags.get("religion")
+        return {"christian": "church", "muslim": "mosque"}.get(religion or "")
+    return {"marketplace": "market", "restaurant": "restaurant", "cafe": "coffee"}.get(amenity or "")
 
 
 def _kind(tags: dict) -> str:
@@ -79,6 +88,7 @@ def _parse(elements: list[dict]) -> list[OsmPlace]:
                 float(lon),
                 tags.get("wikipedia"),
                 tags.get("wikidata"),
+                _tip(tags),
             )
         )
     return out

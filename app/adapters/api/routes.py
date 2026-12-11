@@ -3,8 +3,10 @@ differs. The app speaks messages with its own on-device text-to-speech, so
 the server sends text only."""
 
 import secrets
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import HTMLResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.adapters.api import schemas
 from app.adapters.base import OutMessage
 from app.db import get_session, session_scope
+from app.engine import share
 from app.engine import trips as engine
 from app.engine.templates import render
 from app.geo import haversine
@@ -273,3 +276,76 @@ async def what(
     return schemas.WhatOut(
         text=r.text, name=r.name, source=r.source, source_url=r.url, lat=r.lat, lon=r.lon, distance_m=r.distance_m
     )
+
+
+# --- Group / ride-share sync ----------------------------------------------------------
+@router.post("/trips/{trip_id}/share", response_model=schemas.ShareOut)
+async def share_trip(trip_id: int, user: User = Depends(current_user), session: AsyncSession = Depends(get_session)):
+    """A link (and short code) friends can open to follow this trip live, in their own language."""
+    trip = await own_trip(trip_id, user, session)
+    sh = await share.share_trip(session, trip)
+    return schemas.ShareOut(code=sh.code, url=share.share_url(sh.code), expires_at=sh.expires_at)
+
+
+@router.get("/shared/{code}", response_model=schemas.SharedTripOut)
+async def shared_trip(
+    code: str,
+    lang: str = Query("en", pattern="^(en|am)$"),
+    since: int = Query(0, description="Only messages with id greater than this"),
+    session: AsyncSession = Depends(get_session),
+):
+    """Follow a shared trip (no account needed). Messages are re-rendered in `lang`."""
+    found = await share.open_share(session, code)
+    if found is None:
+        raise HTTPException(404, "link expired or not found")
+    sh, trip = found
+    tour = storyteller.tour_by_id(trip.tour_id) if trip.tour_id else None
+    return schemas.SharedTripOut(
+        code=sh.code,
+        status=trip.status,
+        mode=trip.mode,
+        dest_name=trip.dest_name,
+        tour_title=(tour["title"].get(lang) or tour["title"]["en"]) if tour else None,
+        distance_left_m=trip.distance_left_m,
+        time_left_s=trip.time_left_s,
+        last_lat=trip.last_lat,
+        last_lon=trip.last_lon,
+        expires_at=sh.expires_at,
+        ended=trip.ended_at is not None,
+        messages=[schemas.MessageOut(**m) for m in await share.follower_feed(session, trip, lang, since)],
+    )
+
+
+# --- Landmarks & tips (stamp passport, etiquette) -------------------------------------
+@router.get("/landmarks", response_model=list[schemas.LandmarkOut])
+async def landmarks(lang: str = Query("en", pattern="^(en|am)$")):
+    """Every place with a hand-written story: the stamps of the passport."""
+    return [
+        schemas.LandmarkOut(
+            id=p["id"],
+            name=storyteller.demo_story(p, lang).place,
+            lat=p["lat"],
+            lon=p["lon"],
+            has_then=bool(p.get("then")),
+            tip=p.get("tip"),
+        )
+        for p in storyteller.demo_places()
+    ]
+
+
+@router.get("/tips/{context}", response_model=schemas.TipOut)
+async def get_tip(context: str, lang: str = Query("en", pattern="^(en|am)$")):
+    t = storyteller.tip(context, lang)
+    if t is None:
+        raise HTTPException(404, "no tip for this context")
+    return schemas.TipOut(**t)
+
+
+# --- Follower web page (friends without the app) ---------------------------------------
+public_router = APIRouter(tags=["share"])
+_PAGE = (Path(__file__).parent / "follow.html").read_text(encoding="utf-8")
+
+
+@public_router.get("/s/{code}", response_class=HTMLResponse, include_in_schema=False)
+async def follow_page(code: str):
+    return HTMLResponse(_PAGE.replace("__CODE__", share.normalize_code(code)))

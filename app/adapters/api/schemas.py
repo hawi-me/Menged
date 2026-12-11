@@ -128,3 +128,40 @@ class WhatOut(BaseModel):
     lat: float | None = None
     lon: float | None = None
     distance_m: float | None = None
+
+
+class ShareOut(BaseModel):
+    code: str
+    url: str
+    expires_at: datetime
+
+
+class SharedTripOut(BaseModel):
+    code: str
+    status: str
+    mode: str
+    dest_name: str
+    tour_title: str | None = None
+    distance_left_m: float | None = None
+    time_left_s: float | None = None
+    last_lat: float | None = None
+    last_lon: float | None = None
+    expires_at: datetime
+    ended: bool
+    messages: list[MessageOut]
+
+
+class LandmarkOut(BaseModel):
+    id: str
+    name: str
+    lat: float
+    lon: float
+    has_then: bool
+    tip: str | None = None
+
+
+class TipOut(BaseModel):
+    context: str
+    icon: str
+    title: str
+    text: str
